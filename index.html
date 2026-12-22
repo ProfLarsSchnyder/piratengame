@@ -182,34 +182,92 @@
         transform-origin: top left;
       }
     }
+    #stock {
+      white-space: nowrap;
+      gap: 12px;
+    }
+    #crew {
+      max-height: 88vh;
+      width: min(446px, 92vw);
+      overflow: auto;
+    }
+    #roles {
+      display: grid;
+      gap: 7px;
+      margin: 13px 0;
+    }
+    #roles button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #214e5a;
+      border: 1px solid #55808a;
+      color: white;
+      text-align: left;
+    }
+    #roles button[aria-pressed="true"] {
+      border-color: #ffda75;
+      background: #35616a;
+    }
+    #roles em {
+      font: 14px system-ui;
+      color: #ffce6e;
+      letter-spacing: 1px;
+    }
+    #deal {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #price {
+      width: 98px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #dfbb6d;
+      background: #fff3cd;
+      font: bold 16px system-ui;
+    }
+    #reply {
+      color: #ffd58c;
+      margin: 12px 0 0;
+    }
+    #info {
+      min-height: 42px;
+    }
+    @media (max-width: 1020px) {
+      #stock {
+        top: 97px;
+        left: 10px;
+        transform-origin: top left;
+        transform: scale(0.85);
+      }
+    }
   </style>
   <div id="stock">
-    <span><b id="coins">500</b> Gold</span><span><b id="timber">0</b> Holz</span
-    ><button id="hire">Crew · H</button>
+    <span><b id="coins">2400</b> Gold</span
+    ><span><b id="timber">0</b> Holz</span
+    ><button id="hire">Schiff 0/3 · H</button>
   </div>
-  <dialog id="crew">
+  <dialog id="crew" aria-labelledby="person">
     <button id="close" aria-label="Schliessen">×</button>
-    <small>Port Fortuna</small>
-    <h2>Hafenbüro</h2>
-    <p id="balance"></p>
-    <article>
-      <h3>Tomás · Holzfäller</h3>
-      <p>
-        Hackt südlich des Markts Holz und liefert alle 8 Sekunden 3 Holz zum
-        Stapel.
-      </p>
-      <button id="axe">Für 120 Gold einstellen</button>
-    </article>
-    <article>
-      <h3>Bruno · Matrose</h3>
-      <p>
-        Verlädt am Steg Waren für 5 Gold pro 10 Sekunden. Auf See kümmert er
-        sich um das Deck.
-      </p>
-      <button id="deck">Für 180 Gold einstellen</button>
-    </article>
+    <small id="subtitle">Port Fortuna</small>
+    <h2 id="person"></h2>
+    <div id="choices">
+      <div id="roles"></div>
+      <p id="info"></p>
+      <form id="deal">
+        <label for="price">Gold</label
+        ><input type="number" id="price" min="1" step="1" required /><button
+          id="offer"
+        >
+          Angebot machen
+        </button>
+      </form>
+    </div>
+    <div id="roster"></div>
+    <p id="reply" aria-live="polite"></p>
   </dialog>
-
   <header>
     <svg width="38" height="40" viewBox="0 0 40 40" fill="#fbd077">
       <circle
@@ -263,17 +321,17 @@
     const world = new T.Group();
     scene.add(world);
     const light = new T.DirectionalLight(0xffedc6, 2.35);
-    light.target.position.set(-17, 0, 0);
+    light.target.position.set(-31, 0, 0);
     scene.add(light.target);
-    light.position.set(-44, 40, 15);
+    light.position.set(-66, 56, 18);
     light.castShadow = true;
     Object.assign(light.shadow.camera, {
-      left: -40,
-      right: 40,
-      top: 40,
-      bottom: -40,
+      left: -53,
+      right: 53,
+      top: 53,
+      bottom: -53,
       near: 0.1,
-      far: 115,
+      far: 155,
     });
     light.shadow.mapSize.set(2048, 2048);
     light.shadow.normalBias = 0.024;
@@ -380,7 +438,8 @@
       stone = 0xcfb28f;
     function radius(a) {
       return (
-        25.7 +
+        38.7 +
+        3.3 * (1 - cos(a)) * sin(4 * a) +
         1.15 * sin(3 * a) +
         0.75 * sin(5 * a) +
         0.4 * sin(8 * a) +
@@ -388,31 +447,53 @@
       );
     }
     function coast(x, z) {
-      return hypot(x + 20, z) - radius(atan2(z, x + 20));
+      return hypot(x + 33, z) - radius(atan2(z, x + 33));
     }
     function ground(x, z) {
       let d = coast(x, z);
       return (
         min(0.66, 0.12 - d * 0.44) +
-        max(0, 1 - hypot(x + 16, z + 5) / 7) ** 2 * 3
+        max(0, 1 - hypot(x + 28, z + 5) / 4) ** 2 * 2 +
+        max(0, 1 - hypot(x + 49, z + 29) / 9) ** 2 * 5 +
+        max(0, 1 - hypot(x + 38, z - 30) / 6) ** 2 * 3
       );
     }
-    const terrain = surface(scene, 0xffffff, 220, 220, (u, v) => {
-      let x = u * 64 - 52,
-        z = v * 64 - 32;
+    const terrain = surface(scene, 0xffffff, 300, 300, (u, v) => {
+      let x = u * 100 - 83,
+        z = v * 100 - 50;
       return [x, ground(x, z), z];
     });
+    const streets = [
+      [0, 0, 3, 0],
+      [0, -3, 0, 8],
+      [-2, -2.5, 0, 0],
+      [-20, -2.5, -2, -2.5],
+      [-20, -23, -20, 23],
+      [-45, -23, -20, -23],
+      [-58, -12, -20, -12],
+      [-45, -23, -45, 23],
+      [-58, 8, 0, 8],
+      [-45, 23, -20, 23],
+      [-58, -12, -58, 8],
+      [-45, 8, -45, 23],
+      [-20, -2.5, -30, -2.5],
+      [-30, -2.5, -30, 8],
+      [-20, 23, -11, 23],
+      [-11, 23, -11, 18],
+      [-15, 8, -15, 18],
+      [-15, 18, -11, 18],
+      [-55, 8, -55, 15],
+      [-55, 15, -45, 15],
+    ];
     function road(x, z) {
-      return min(
-        abs(x - 1.4 * sin(z * 0.45)) + 0.25 * max(0, abs(z) - 6),
-        abs(z) + max(0, -x - 6),
-        abs(z + 6.5 + 1.6 * sin(x * 0.28)) + max(0, x + 4, -x - 27),
-        abs(z - 11 + 2 * sin(x * 0.27)) + max(0, x + 1, -x - 25),
-        abs(x + 26 + 2 * sin(z * 0.41)) + max(0, abs(z) - 14),
-        abs(z - 1) + max(0, x + 24, -x - 39),
-        abs(z - 5) + max(0, x, -x - 8),
-        abs(z + 5) + max(0, x, -x - 7),
-      );
+      let d = Infinity;
+      for (const [a, b, c, e] of streets) {
+        const u = c - a,
+          v = e - b,
+          k = min(1, max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v)));
+        d = min(d, (x - a - k * u) ** 2 + (z - b - k * v) ** 2);
+      }
+      return Math.sqrt(d);
     }
     const colors = [],
       C = (s) => new T.Color(s),
@@ -427,7 +508,7 @@
         C(0xb5c84e),
         0.45 + 0.22 * cos(x * 1.7 + z) + 0.26 * sin(z * 2.4),
       );
-      c.lerp(C(0xf1c176), clamp((1.65 - path) * 2 + rnd() * 0.35));
+      c.lerp(C(0xf1c176), clamp((1.55 - path) * 2 + rnd() * 0.35));
       c.lerp(C(0xffdb8d), clamp(d + 3 + 0.3 * sin(x * 4) + rnd() * 0.36));
       colors.push(...c.multiplyScalar(0.85 + 0.11 * rnd()).toArray());
     }
@@ -455,8 +536,8 @@
     float hash(vec2 x){return fract(sin(dot(x,vec2(41.31,213.7)))*3498.34);}
     float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
     void main(){
-     vec2 q=p+vec2(20,0);float a=atan(q.y,q.x);
-     float d=length(q)-25.7-1.15*sin(3.*a)-.75*sin(5.*a)-.4*sin(8.*a)-.22*sin(14.*a);
+     vec2 q=p+vec2(33,0);float a=atan(q.y,q.x);
+     float d=length(q)-38.7-3.3*(1.-cos(a))*sin(4.*a)-1.15*sin(3.*a)-.75*sin(5.*a)-.4*sin(8.*a)-.22*sin(14.*a);
      float t=time*.5;
      float n=noise(p*1.7+t*.62)+.5*noise(p*4.-t);
      float f=noise(p*vec2(1.4,6.)+vec2(-t,t))+.45*noise(p*vec2(3.,13.)-t);
@@ -478,7 +559,8 @@
     function rock(x, z, r, h, d, color) {
       // Include the full stone footprint plus a clear shoulder on both sides.
       if (road(x, z) < 2.28 + 1.7 * max(r, d)) return;
-      rocks.push([x, z, r, d]);
+      if (hypot(x + 5, z - 12) < 3 || hypot(x + 16, z - 13) < 3) return;
+      if (max(r, d) > 0.49) rocks.push([x, z, r, d]);
       oval(world, x, ground(x, z), z, r, h, d, color);
     }
     const blocks = [],
@@ -557,9 +639,36 @@
       box(p, 1.67, 4.8, -0.68, 0.94, 0.24, 0.98, dark);
       barrel(p, -2.48, 0, 2.45);
     }
-    house(-5, -3.2, 0.12, 0xffdb91, 0xd54c21);
-    house(-6, 4.2, -0.18, 0xffe5b1, 0xb6311c);
-    house(-12, 6, 0.38, 0xf9ad56, 0x238085);
+    const homes = [
+      [-6, -7.5],
+      [-13, 2.85],
+      [-13, -7.55],
+      [-14, -16],
+      [-26, -7.55],
+      [-37, -7.5],
+      [-38, -17.5],
+      [-24.7, -18],
+      [-51, -17.5],
+      [-51, -6],
+      [-51, 3],
+      [-39, 12.6],
+      [-39, 18],
+      [-32.8, 18],
+      [-10, 12.8],
+      [-33, -28],
+      [-39, -28],
+      [-26, -28],
+      [-51, 20.6],
+    ];
+    homes.forEach(([x, z], i) =>
+      house(
+        x,
+        z,
+        0,
+        [0xffdb91, 0xffe5b1, 0xf9ad56, 0xf7d1a1][i % 4],
+        [0xd54c21, 0xb6311c, 0x238085, 0xd67232, 0x4270a7][i % 5],
+      ),
+    );
     const fort = group(world, 0.25, 0.66, -8);
     blocks.push([0.25, -8, 3.2, 2.5]);
     box(fort, 0, 1.05, 0, 5.7, 2.1, 4.3, stone);
@@ -620,6 +729,13 @@
       }
     barrel(world, 6.3, 0.66, -0.87);
     function palm(x, z, s) {
+      if (
+        road(x, z) < 2.6 ||
+        blocks.some(
+          ([u, v, w, h]) => abs(x - u) < w + 0.65 && abs(z - v) < h + 0.65,
+        )
+      )
+        return;
       let y = ground(x, z),
         a = rnd() * tau,
         bx = cos(a) * s * 0.66,
@@ -689,14 +805,14 @@
       [3.7, -3.4],
     ])
       palm(x, z, 0.78 + rnd() * 0.48);
-    for (let i = 0; i < 1700; i++) {
+    for (let i = 0; i < 2400; i++) {
       let a = rnd() * tau,
         r = radius(a) * Math.sqrt(rnd()),
-        x = -20 + cos(a) * r,
+        x = -33 + cos(a) * r,
         z = sin(a) * r,
         y = ground(x, z);
       if (
-        road(x, z) < 1.95 ||
+        road(x, z) < 2.22 ||
         abs(x) < 2.1 ||
         (x > -5 && z > 1 && z < 9) ||
         (x < -16 && z > 9 && z < 19 && x > -32) ||
@@ -758,7 +874,7 @@
         0xb33e1c,
       ).rotation.x = s * 0.5;
     for (let i = 0; i < 25; i++) {
-      let x = -2.23 + 0.18 * rnd(),
+      let x = -3.13 + 0.18 * rnd(),
         z = 2.7 + rnd() * 3;
       oval(world, x, 0.87, z, 0.32, 0.38, 0.33, 0x539028);
       oval(
@@ -783,7 +899,7 @@
       let a = rnd() * tau;
       if (abs(a) < 0.45 || a > tau - 0.45) continue;
       let r = radius(a) - 0.61,
-        x = -20 + cos(a) * r,
+        x = -33 + cos(a) * r,
         z = sin(a) * r,
         k = 0.09 + rnd() * 0.38;
       rock(x, z, k, k * 0.64, k * 0.86, i % 2 ? 0x977865 : 0xb89a7b);
@@ -813,11 +929,11 @@
     const beacon = group(scene, -30, 8.48, -16);
     oval(beacon, 0, 0, 0.91, 0.36, 0.43, 0.32, 0xfff5a1).material =
       new T.MeshBasicMaterial({ color: 0xfffcd4 });
-    const mill = group(world, -23, 0.66, 14),
-      blades = group(scene, -23, 4.64, 15.97);
+    const mill = group(world, -24.24, 0.66, 14),
+      blades = group(scene, -24.24, 4.64, 15.97);
     cyl(mill, 0, 2, 0, 2, 4, cream, 1.44, 12);
     cyl(mill, 0, 4.92, 0, 1.93, 2, 0xac3723, 0.12, 12);
-    circles.push([-23, 14, 2, 2]);
+    circles.push([-24.24, 14, 2, 2]);
     box(mill, 0, 1, 1.84, 0.97, 1.96, 0.29, wood);
     for (let i = 0; i < 4; i++) {
       const vane = group(blades, 0, 0, 0);
@@ -874,7 +990,7 @@
       [-13, 17],
       [-10, 16],
       [-33, 14],
-      [-4, 12],
+
       [-23, -11],
       [-34, -5],
       [-24, -5],
@@ -899,28 +1015,54 @@
     for (let j = 0; j < 3; j++)
       beam(
         world,
-        [-1.52, j === 2 ? 1.26 : 0.88, 4.86 + j * 0.18],
-        [-1.52, j === 2 ? 1.26 : 0.88, 6.4 + j * 0.18],
+        [-3.6, j === 2 ? 1.26 : 0.88, 3.51 + j * 0.18],
+        [-3.6, j === 2 ? 1.26 : 0.88, 5.05 + j * 0.18],
         0.205,
         wood,
       );
-    blocks.push([-1.52, 5.8, 0.27, 1.12]);
+    blocks.push([-3.6, 4.45, 0.27, 1.12]);
     for (const x of [5, 7.8, 11])
       for (const z of [-1.17, 1.17]) circles.push([x, z, 0.18, 0.18]);
     for (const x of [-2.37, 2.87])
       for (const z of [-6.08, -9.92]) circles.push([x, z, 0.76, 0.76]);
     circles.push(...rocks);
+    for (const [x, z] of [
+      [-4, 12],
+      [-6, 5],
+    ]) {
+      palm(x, z, 1.04);
+      for (let i = 0; i < 3; i++)
+        beam(
+          world,
+          [x - 3.1, 0.86 + i * 0.28, z - 0.54],
+          [x - 3.1, 0.86 + i * 0.28, z + 0.59],
+          0.17,
+          wood,
+        );
+      blocks.push([x - 3.1, z, 0.18, 0.62]);
+    }
+    for (let j = 0; j < 145; j++) {
+      const a = rnd() * tau,
+        r = radius(a) - 3 - rnd() * 7,
+        x = -33 + r * cos(a),
+        z = r * sin(a);
+      if (
+        x < -7 &&
+        circles.every(([u, v, w]) => hypot(x - u, z - v) > w + 1.32)
+      )
+        palm(x, z, 0.78 + 0.58 * rnd());
+    }
     // Hand painted grain, tracks and soft contact shadows on the terrain.
     const tex = document.createElement("canvas");
     tex.width = tex.height = 2048;
     const ctx = tex.getContext("2d");
     ctx.fillStyle = "white";
     ctx.fillRect(0, 0, 2048, 2048);
-    ctx.scale(32, 32);
-    ctx.translate(52, 32);
+    ctx.scale(20.48, 20.48);
+    ctx.translate(83, 50);
     for (let i = 0; i < 96000; i++) {
-      const x = rnd() * 64 - 52,
-        z = rnd() * 64 - 32;
+      const x = rnd() * 100 - 83,
+        z = rnd() * 100 - 50;
       ctx.fillStyle = i % 3 ? "#95471624" : "#47622a33";
       ctx.fillRect(x, z, 0.016 + rnd() * 0.107, 0.016 + 0.069 * rnd());
     }
@@ -958,6 +1100,7 @@
           b = 0.82 * rnd(),
           u = x + cos(a) * b,
           v = z + sin(a) * b;
+        if (road(u, v) < 2.14) continue;
         oval(world, u, 0.9, v, 0.23, 0.34, 0.18, j % 3 ? 0x5f9e29 : 0x196e37);
         if (j % 2)
           oval(
@@ -1012,6 +1155,7 @@
     for (let i = 0; i < 6; i++) {
       const x = -8.5 + i * 1.15,
         z = 10.7 + sin(i);
+      if (road(x, z) < 2.1) continue;
       oval(world, x, ground(x, z) + 0.17, z, 0.32, 0.49, 0.39, 0x80ae35);
     }
     for (let x of [5.26, 5.95, 6.64]) {
@@ -1023,6 +1167,16 @@
     }
     blocks.push([4.57, -0.82, 0.48, 0.13]);
     bake(world);
+    const spatial = new Map();
+    for (let c of circles) {
+      const [x, z, w, h] = c;
+      for (let i = Math.floor(x - w - 1); i <= Math.floor(x + w + 1); i++)
+        for (let j = Math.floor(z - h - 1); j <= Math.floor(z + h + 1); j++) {
+          const id = i * 256 + j;
+          if (!spatial.has(id)) spatial.set(id, []);
+          spatial.get(id).push(c);
+        }
+    }
     const smoke = Array.from({ length: 9 }, () => {
       const m = mesh(scene, ball, 0xfbf7e7);
       m.material = new T.MeshBasicMaterial({
@@ -1218,7 +1372,7 @@
         : "An Land";
       ui.innerHTML = aboard
         ? "<span><kbd>W</kbd> Segeln</span><span><kbd>A D</kbd> Ruder</span><span><kbd>S</kbd> Bremsen / zurück</span><span><kbd>E</kbd> Anlegen</span>"
-        : "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> An Bord</span><span><kbd>Mausrad</kbd> Zoom</span>";
+        : "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> Gespräch / Schiff</span><span><kbd>Mausrad</kbd> Zoom</span>";
     }
     controls();
     function distance() {
@@ -1244,16 +1398,16 @@
     }
     addEventListener("keydown", (e) => {
       if (menu.open) return;
-      if (
-        e.code === "KeyH" &&
-        !e.repeat &&
-        !aboard &&
-        hypot(pirate.position.x - 1, pirate.position.z) < 7
-      ) {
-        keys.clear();
-        refresh();
-        menu.showModal();
+      if (e.code === "KeyH" && !e.repeat) {
+        openDialog(null);
         return;
+      }
+      if (e.code === "KeyE" && !e.repeat && !aboard && distance() >= 2.9) {
+        const n = nearPerson();
+        if (n) {
+          openDialog(n);
+          return;
+        }
       }
       keys.add(e.code);
       if (!e.repeat && e.code === "KeyE") interact();
@@ -1284,16 +1438,18 @@
         })
       )
         return false;
-      return !circles.some(
-        ([u, v, w, h]) =>
-          abs(x - u) < w + (0.34 + margin) &&
-          ((x - u) / (w + (0.34 + margin))) ** 2 +
-            ((z - v) / (h + (0.34 + margin))) ** 2 <
-            1,
-      );
+      return !spatial
+        .get(Math.floor(x) * 256 + Math.floor(z))
+        ?.some(
+          ([u, v, w, h]) =>
+            abs(x - u) < w + (0.34 + margin) &&
+            ((x - u) / (w + (0.34 + margin))) ** 2 +
+              ((z - v) / (h + (0.34 + margin))) ** 2 <
+              1,
+        );
     }
     function clearSea(x, z, a) {
-      if (hypot(x + 20, z) > 54) return false;
+      if (hypot(x + 33, z) > 63) return false;
       for (let n = -3; n <= 3; n++) {
         let u = x + n * sin(a),
           v = z - n * cos(a),
@@ -1391,7 +1547,7 @@
       map.fillRect(0, 0, 280, 280);
       map.save();
       map.translate(140, 140);
-      map.scale(2.44, 2.44);
+      map.scale(2.07, 2.07);
       map.beginPath();
       for (let a = 0; a < tau; a += 0.025)
         map.lineTo(radius(a) * cos(a), radius(a) * sin(a));
@@ -1401,33 +1557,45 @@
       map.strokeStyle = "#ffdb8d";
       map.lineWidth = 1.6;
       map.stroke();
+      map.strokeStyle = "#dfca85";
+      map.lineWidth = 1.12;
+      for (const [x, z, u, v] of streets) {
+        map.beginPath();
+        map.moveTo(x + 33, z);
+        map.lineTo(u + 33, v);
+        map.stroke();
+      }
+      for (const [x, z] of homes) {
+        map.fillStyle = "#ab4726";
+        map.fillRect(x + 32, z - 1, 2, 2);
+      }
       map.fillStyle = "#fff";
-      map.fillRect(24, -1, 7, 2);
+      map.fillRect(37, -1, 7, 2);
       for (const [x, z] of [
         [-30, -16],
-        [-23, 14],
+        [-24.24, 14],
         [-39, 1],
         [0.25, -8],
       ]) {
         map.fillStyle = "#f6d899";
-        map.fillRect(x + 19, z - 1, 2, 2);
+        map.fillRect(x + 32, z - 1, 2, 2);
       }
       if (!aboard) {
         map.fillStyle = "#fff";
         map.beginPath();
-        map.moveTo(33, -2);
-        map.lineTo(34, 1);
-        map.lineTo(32, 1);
+        map.moveTo(46, -2);
+        map.lineTo(47, 1);
+        map.lineTo(45, 1);
         map.fill();
       }
       let p = aboard ? ship.position : pirate.position;
       if (!aboard)
-        for (let worker of [jack, mate])
+        for (let worker of residents)
           if (worker.hired) {
             map.fillStyle = "#acffff";
             map.beginPath();
             map.arc(
-              worker.actor.position.x + 20,
+              worker.actor.position.x + 33,
               worker.actor.position.z,
               1.55,
               0,
@@ -1435,7 +1603,7 @@
             );
             map.fill();
           }
-      map.translate(p.x + 20, p.z);
+      map.translate(p.x + 33, p.z);
       map.rotate(aboard ? angle : PI - pirate.rotation.y);
       map.beginPath();
       map.moveTo(0, -3.9);
@@ -1457,7 +1625,7 @@
     // Each worker has his own work cycle and a single hiring cost.
     const get = (id) => document.getElementById(id),
       menu = get("crew");
-    let money = 500,
+    let money = 2400,
       logs = 0;
     function worker(shirt, isJack) {
       const actor = group(scene, 0, 0, 0),
@@ -1493,29 +1661,16 @@
         for (let i of [0.8, 1.02]) cyl(torso, 0, i, 0, 0.34, 0.075, cream);
       const cargo = group(actor, 0, 1, 0.5),
         tool = group(joints[3], 0, -0.47, 0);
-      if (isJack) {
-        beam(cargo, [-0.75, 0, 0], [0.75, 0, 0], 0.228, wood);
-        beam(tool, [0, 0, -0.2], [0, 0, 0.77], 0.048, wood);
-        box(tool, 0, 0.05, 0.65, 0.14, 0.42, 0.28, 0xbfcbd4);
-      } else {
-        box(cargo, 0, 0, 0.12, 0.81, 0.75, 0.69, 0xb9682d);
-        for (let i of [-1, 1])
-          box(cargo, i * 0.29, 0, 0.12, 0.085, 0.78, 0.71, cream);
-        beam(tool, [0, 0.85, 0], [0, -0.66, 0.38], 0.039, wood);
-        box(tool, 0, -0.67, 0.4, 0.59, 0.16, 0.21, cream);
-      }
       bake(torso);
       return { actor, joints, cargo, tool, hired: false, time: 0 };
     }
-    const jack = worker(0x268741, true),
-      mate = worker(0x1c65af, false);
     // A small shared walking grid. Prefer the painted trails and use the
     // captain's collisions even for the diagonal steps between grid points.
     const paths = new Map(),
       cell = 0.5;
     const nodeAt = (i, j) => paths.get(i * 256 + j);
-    for (let i = -90; i <= 22; i++)
-      for (let j = -55; j <= 55; j++) {
+    for (let i = -160; i <= 22; i++)
+      for (let j = -91; j <= 91; j++) {
         const x = i * cell,
           z = j * cell;
         if (walkable(x, z, 0.065))
@@ -1613,75 +1768,286 @@
       animateCrew(npc, 0, false, false, 0);
       residents.push(npc);
     }
-    resident(
-      jack,
+    // Each person keeps their appearance and skills when they change occupations.
+    const citizens = [
       [
-        [-2, 1],
-        [1.5, 4],
-        [-1, 2],
-        [-2.5, 0.5],
+        "Tomás",
+        0x268741,
+        [5, 2, 3],
+        [
+          [-2, 1],
+          [1, 4],
+          [-2, 3],
+          [-3, 0],
+        ],
       ],
-      1.36,
-    );
-    resident(
-      mate,
       [
-        [3, -1],
-        [6, 0.5],
-        [2.5, 0],
-        [1, -3],
+        "Bruno",
+        0x1c65af,
+        [2, 5, 3],
+        [
+          [3, -1],
+          [6, 0],
+          [2, 0],
+          [1, -3],
+        ],
       ],
-      1.57,
-    );
-    resident(
-      worker(0x933548, true),
       [
-        [-1, -4.5],
-        [1.5, -3],
-        [-1.5, -1.5],
+        "Isabel",
+        0xbc4257,
+        [2, 3, 5],
+        [
+          [-1, -4],
+          [-3, -2],
+          [-7, -2.5],
+          [0, -1],
+        ],
       ],
-      1.18,
-    );
-    resident(
-      worker(0xa84b28, false),
       [
-        [-2, 5],
-        [0.5, 8],
-        [-8, 11],
-        [-15, 9],
+        "Rafael",
+        0xe57226,
+        [4, 4, 2],
+        [
+          [-1, 6],
+          [0, 9],
+          [-15, 8],
+          [-3, 8],
+        ],
       ],
-      1.47,
-    );
-    resident(
-      worker(0x7544ab, true),
       [
-        [-10, 3],
-        [-10, 7],
-        [-3, 8],
-        [-2, 2],
+        "María",
+        0x854ab2,
+        [3, 2, 5],
+        [
+          [-11, 3],
+          [-16, 8],
+          [-20, 4],
+          [-12, -2.5],
+        ],
       ],
-      1.22,
-    );
-    resident(
-      worker(0x267c83, false),
       [
-        [-17, -6],
-        [-9, -5],
-        [-3, -5],
-        [-8, -5],
+        "León",
+        0x159a9a,
+        [3, 5, 1],
+        [
+          [-15, -2.5],
+          [-3, -2.5],
+          [2, 1],
+        ],
       ],
-      1.54,
-    );
-    resident(
-      worker(0xf08d2a, true),
       [
-        [-25, 10],
-        [-26, 1],
-        [-37, 1],
-        [-26, 1],
+        "Sofía",
+        0xe09a2d,
+        [4, 2, 4],
+        [
+          [-23, 9],
+          [-26, 8],
+          [-32, 8],
+          [-23, 8],
+        ],
       ],
-      1.24,
-    );
+      [
+        "Nelson",
+        0x3862aa,
+        [4, 4, 1],
+        [
+          [-20, -10],
+          [-29, -12],
+          [-20, -4],
+        ],
+      ],
+      [
+        "Inés",
+        0xd83b26,
+        [2, 4, 5],
+        [
+          [-36, -12],
+          [-45, -11],
+          [-30, -12],
+        ],
+      ],
+      [
+        "Joaquín",
+        0x3b9776,
+        [5, 2, 2],
+        [
+          [-45, 6],
+          [-45, -10],
+          [-53, -12],
+        ],
+      ],
+      [
+        "Amalia",
+        0xb94863,
+        [3, 1, 5],
+        [
+          [-51, 8],
+          [-56, 8],
+          [-45, 7],
+        ],
+      ],
+      [
+        "Diego",
+        0x446bad,
+        [3, 5, 3],
+        [
+          [-51, -12],
+          [-58, -12],
+          [-45, -9],
+        ],
+      ],
+      [
+        "Pilar",
+        0xb28b24,
+        [5, 3, 2],
+        [
+          [-20, 16],
+          [-20, 23],
+          [-34, 23],
+        ],
+      ],
+      [
+        "Benito",
+        0xcc6141,
+        [4, 1, 4],
+        [
+          [-42, 23],
+          [-45, 16],
+          [-45, 9],
+        ],
+      ],
+      [
+        "Camila",
+        0x14887b,
+        [1, 4, 5],
+        [
+          [-34, -23],
+          [-21, -23],
+          [-20, -13],
+        ],
+      ],
+      [
+        "Mateo",
+        0x853980,
+        [3, 5, 2],
+        [
+          [-43, -23],
+          [-45, -16],
+          [-30, -12],
+        ],
+      ],
+      [
+        "Luz",
+        0xff9029,
+        null,
+        [
+          [0.5, 3],
+          [-2, 3.5],
+          [-3, 1.5],
+          [1.5, 2],
+        ],
+      ],
+      [
+        "Nico",
+        0x2c99cc,
+        null,
+        [
+          [-3, 2],
+          [1, 3.5],
+          [-1, 4],
+          [-2, 1],
+        ],
+      ],
+      [
+        "Paco",
+        0xe65443,
+        null,
+        [
+          [-13, 7],
+          [-17, 6],
+          [-19, 8],
+          [-12, 8],
+        ],
+      ],
+      [
+        "Alba",
+        0x62b339,
+        null,
+        [
+          [-16, 6],
+          [-13, 8],
+          [-18, 9],
+        ],
+      ],
+      [
+        "Sol",
+        0xd15194,
+        null,
+        [
+          [-49, 7],
+          [-43, 8],
+          [-46, 10],
+        ],
+      ],
+      [
+        "Hugo",
+        0x2182ac,
+        null,
+        [
+          [-46, 9],
+          [-52, 8],
+          [-44, 7],
+        ],
+      ],
+      [
+        "Mila",
+        0xff9c26,
+        null,
+        [
+          [-24, -11],
+          [-21, -13],
+          [-20, -8],
+        ],
+      ],
+      [
+        "Luis",
+        0xca3528,
+        null,
+        [
+          [-22, -12],
+          [-20, -9],
+          [-21, -14],
+        ],
+      ],
+    ];
+    citizens.forEach(([name, shirt, skills, stops], i) => {
+      const npc = worker(shirt, i % 2 === 0);
+      Object.assign(npc, { name, skills, child: !skills });
+      if (!skills) {
+        npc.actor.scale.setScalar(0.65);
+        // Give the young runners their own proportions, hairstyle and a quicker gait.
+        for (let arm of npc.joints) arm.scale.y = 0.88;
+        oval(
+          npc.actor,
+          0,
+          1.69,
+          -0.08,
+          0.42,
+          0.29,
+          0.41,
+          i % 2 ? 0x622d1a : 0x46241d,
+        );
+        if (i % 2 === 0)
+          oval(npc.actor, 0, 1.84, -0.39, 0.184, 0.193, 0.19, 0x532d14);
+      } else if (i % 3 === 1) {
+        box(npc.actor, 0, 1.21, 0.26, 0.33, 0.12, 0.22, 0xf1ad27);
+      }
+      resident(
+        npc,
+        stops,
+        skills ? 1.15 + 0.13 * (i % 5) : 2.2 + 0.16 * (i % 3),
+      );
+    });
     function stroll(npc, dt) {
       if (npc.ready) return;
       const p = npc.actor.position;
@@ -1727,41 +2093,208 @@
       if (!npc.route.length) {
         animateCrew(npc, 0, false, false, 0);
         if (npc.hired) npc.ready = true;
-        else npc.wait = 0.7 + rnd() * 2.1;
+        else npc.wait = npc.child ? 0.12 + rnd() * 0.55 : 0.7 + rnd() * 2.1;
       }
     }
-    function refresh() {
-      get("coins").textContent = money;
-      get("timber").textContent = logs;
-      get("balance").textContent = money + " Gold verfügbar · Einmalige Kosten";
-      for (const [id, npc] of [
-        ["axe", jack],
-        ["deck", mate],
-      ])
-        if (npc.hired) {
-          get(id).textContent = "Eingestellt";
-          get(id).disabled = true;
-        }
+    const jobs = [
+      {
+        title: "Holzfällerei",
+        slots: [
+          [2, 6],
+          [-5, 12],
+          [-7, 5],
+        ],
+        gain: "Holz",
+        interval: 8,
+      },
+      {
+        title: "Matrose",
+        slots: [
+          [4, 0],
+          [6.6, 0],
+          [10.7, 0],
+        ],
+        gain: "Gold",
+        interval: 10,
+      },
+      {
+        title: "Markthandel",
+        slots: [
+          [-5, 2.5],
+          [-6.5, 2.5],
+          [-8, 2.5],
+        ],
+        gain: "Gold",
+        interval: 12,
+      },
+    ];
+    const deckSpots = [
+      [0.65, 1.44],
+      [-0.65, 0.32],
+      [0.56, -0.86],
+    ];
+    const employees = (role) => residents.filter((n) => n.role === role);
+    function freeSlot(role) {
+      return jobs[role].slots.findIndex(
+        (_, i) => !employees(role).some((n) => n.slot === i),
+      );
     }
-    function employ(npc, cost) {
-      if (!menu.open || npc.hired || money < cost) return;
-      money -= cost;
-      npc.hired = true;
-      npc.wait = 0;
-      npc.route = [];
-      npc.workplace = npc === jack ? { x: 2.08, z: 5.83 } : { x: 4.3, z: 0.41 };
-      npc.job = nearest(npc.workplace.x, npc.workplace.z);
+    const aboardCount = () => employees(1).length;
+    function refresh() {
+      get("coins").textContent = money.toLocaleString("de-CH");
+      get("timber").textContent = logs;
+      get("hire").textContent =
+        "Schiff " + aboardCount() + "/" + deckSpots.length + " · H";
+    }
+    let candidate = null,
+      role = 0;
+    function nearPerson() {
+      if (aboard) return null;
+      let best = 2.8,
+        found = null;
+      for (const n of residents) {
+        if (n.child) continue;
+        const d = n.actor.position.distanceTo(pirate.position);
+        if (d < best && segment(pirate.position, n.actor.position)) {
+          found = n;
+          best = d;
+        }
+      }
+      return found;
+    }
+    function openDialog(n) {
+      keys.clear();
+      candidate = n;
+      get("choices").hidden = !n;
+      get("roster").replaceChildren();
+      get("reply").textContent = "";
+      if (n) {
+        get("subtitle").textContent = "Eignung · " + money + " Gold verfügbar";
+        get("person").textContent = n.name;
+        choose(n.hired ? n.role : n.skills.indexOf(max(...n.skills)));
+      } else {
+        get("subtitle").textContent = "Port Fortuna · Mannschaft";
+        get("person").textContent =
+          "Schiffscrew " + aboardCount() + " / " + deckSpots.length;
+        for (let i = 0; i < jobs.length; i++) {
+          const list = employees(i),
+            row = document.createElement("article");
+          row.textContent =
+            jobs[i].title +
+            " · " +
+            (list.map((p) => p.name).join(", ") || "Unbesetzt");
+          get("roster").append(row);
+        }
+        get("reply").textContent =
+          "Geh zu einer erwachsenen Person und drücke E, um ihr ein Angebot zu machen. Für den Kapitän ist ein eigener Platz reserviert.";
+      }
+      menu.showModal();
+    }
+    function terms(n, i) {
+      return 50 + n.skills[i] * 20 + i * 15 + (residents.indexOf(n) % 3) * 10;
+    }
+    function output(n, i) {
+      return n.skills[i] + (i === 0 ? 0 : i === 1 ? 2 : 4);
+    }
+    function choose(i) {
+      role = i;
+      const n = candidate,
+        j = jobs[i],
+        full = freeSlot(i) < 0;
+      get("roles").replaceChildren();
+      jobs.forEach((job, k) => {
+        const b = document.createElement("button"),
+          stars = document.createElement("em");
+        b.type = "button";
+        b.textContent =
+          job.title + " · " + employees(k).length + "/" + job.slots.length;
+        b.setAttribute("aria-pressed", String(k === i));
+        stars.textContent =
+          "★".repeat(n.skills[k]) + "☆".repeat(5 - n.skills[k]);
+        b.append(stars);
+        b.onclick = () => choose(k);
+        get("roles").append(b);
+      });
+      get("info").textContent =
+        output(n, i) +
+        " " +
+        j.gain +
+        " alle " +
+        j.interval +
+        " Sekunden" +
+        (i === 1 ? " im Hafen. Auf See arbeite ich an Deck." : ".");
+      get("deal").style.display = n.hired || full ? "none" : "flex";
+      get("price").value = terms(n, i);
+      get("price").max = money;
+      get("reply").textContent = n.hired
+        ? "Bereits eingestellt für " + jobs[n.role].title + "."
+        : full
+          ? i === 1
+            ? "Alle drei Plätze auf dem Schiff sind besetzt."
+            : "Alle Arbeitsplätze sind besetzt."
+          : "Ich wünsche mir einmalig " + terms(n, i) + " Gold.";
+    }
+    get("deal").onsubmit = (e) => {
+      e.preventDefault();
+      const n = candidate,
+        price = Number(get("price").value);
+      if (
+        !menu.open ||
+        !n ||
+        n.child ||
+        n.hired ||
+        aboard ||
+        !Number.isSafeInteger(price) ||
+        price <= 0 ||
+        price > money
+      )
+        return;
+      const slot = freeSlot(role);
+      if (slot < 0) {
+        choose(role);
+        return;
+      }
+      if (price < terms(n, role) - 10) {
+        get("reply").textContent =
+          "Das ist mir zu wenig. Für " +
+          (terms(n, role) - 10) +
+          " Gold bin ich dabei.";
+        return;
+      }
+      const [x, z] = jobs[role].slots[slot];
+      Object.assign(n, {
+        hired: true,
+        role,
+        slot,
+        job: nearest(x, z),
+        workplace: { x, z },
+        wait: 0,
+        route: [],
+        time: 0,
+      });
+      if (role === 0) {
+        beam(n.cargo, [-0.75, 0, 0], [0.75, 0, 0], 0.228, wood);
+        beam(n.tool, [0, 0, -0.2], [0, 0, 0.77], 0.048, wood);
+        box(n.tool, 0, 0.05, 0.65, 0.14, 0.42, 0.28, 0xbfcbd4);
+      } else {
+        box(n.cargo, 0, 0, 0.12, 0.81, 0.75, 0.69, 0xb9682d);
+        for (let i of [-1, 1])
+          box(n.cargo, i * 0.29, 0, 0.12, 0.085, 0.78, 0.71, cream);
+        beam(n.tool, [0, 0.85, 0], [0, -0.66, 0.38], 0.039, wood);
+        box(n.tool, 0, -0.67, 0.4, 0.59, 0.16, 0.21, cream);
+      }
+      money -= price;
       refresh();
       menu.close();
-    }
-    get("close").onclick = () => menu.close();
-    get("hire").onclick = () => {
-      keys.clear();
-      refresh();
-      menu.showModal();
+      reward(
+        n.name + " · " + jobs[role].title,
+        n.actor.position.x,
+        n.actor.position.z,
+      );
     };
-    get("axe").onclick = () => employ(jack, 120);
-    get("deck").onclick = () => employ(mate, 180);
+    get("close").onclick = () => menu.close();
+    get("hire").onclick = () => openDialog(null);
+    refresh();
     function animateCrew(npc, walk, carry, tool, stroke) {
       npc.cargo.visible = carry;
       npc.tool.visible = tool;
@@ -1770,33 +2303,6 @@
       r.rotation.x = -walk;
       a.rotation.x = carry ? -1.46 : -walk;
       b.rotation.x = carry ? -1.46 : tool ? stroke : walk;
-    }
-    const labels = [jack, mate].map((npc, i) => {
-      const tag = document.createElement("div");
-      tag.style.cssText =
-        "position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#082b3bdb;color:#ffe2a2;padding:3px 8px;border-radius:9px;font:600 12px system-ui";
-      tag.textContent = i ? "Bruno · Matrose" : "Tomás · Holzfäller";
-      document.body.append(tag);
-      return { npc, tag };
-    });
-    function displayPeople() {
-      let lastX = -999,
-        lastY = -999;
-      for (const { npc, tag } of labels) {
-        const p = npc.actor.position.clone(),
-          distance = p.distanceTo(pirate.position);
-        tag.hidden = npc.ready || aboard || distance > 5 || camZoom > 1.45;
-        if (tag.hidden) continue;
-        p.y += 3.05;
-        p.project(cam);
-        const x = (1 + p.x) * innerWidth * 0.5;
-        let y = (1 - p.y) * innerHeight * 0.5;
-        if (abs(x - lastX) < 130 && abs(y - lastY) < 25) y = lastY - 26;
-        tag.style.left = x + "px";
-        tag.style.top = y + "px";
-        lastX = x;
-        lastY = y;
-      }
     }
     const rewards = [];
     function reward(label, x, z) {
@@ -1825,85 +2331,102 @@
     function work(dt) {
       blades.rotation.z -= dt * 0.59;
       beacon.rotation.y += dt * 1.8;
-      get("hire").disabled =
-        aboard || hypot(pirate.position.x - 1, pirate.position.z) >= 7;
-      get("hire").title = get("hire").disabled
-        ? "Am Hafen verfügbar"
-        : "Crew einstellen";
-      if (aboard && mate.hired) mate.ready = true;
-      for (const person of residents) stroll(person, dt);
-      if (jack.ready) {
-        if (jack.time < 6 && jack.time + dt >= 6) {
-          logs += 3;
-          reward("+3 Holz", -1, 5.83);
-          refresh();
-        }
-        jack.time += dt;
-        if (jack.time >= 8) {
-          jack.time -= 8;
-
-          refresh();
-        }
-        const u = jack.time,
-          chop = u < 4,
-          carry = u >= 4 && u < 6,
-          x = chop
-            ? 2.08
-            : carry
-              ? 2.08 - (u - 4) * 1.49
-              : -0.9 + (u - 6) * 1.49;
-        jack.actor.position.set(x, 0.66, 5.83);
-        jack.actor.rotation.y = carry ? -PI / 2 : PI / 2;
-        animateCrew(
-          jack,
-          chop ? 0 : 0.47 * sin(8 * u),
-          carry,
-          chop,
-          -0.58 - 0.86 * sin(u * 2 * PI),
-        );
-      }
-      if (mate.ready) {
-        const m = mate.actor;
-        if (aboard) {
+      for (const n of residents) {
+        const m = n.actor;
+        if (aboard && n.role === 1) {
           if (m.parent !== ship) ship.add(m);
-          m.position.set(0.67, 1.16 + 0.026 * sin(t * 5), 1.47);
-          m.rotation.y = -1.85;
-          animateCrew(mate, 0, false, true, -0.29 + 0.27 * sin(t * 4));
+          const [x, z] = deckSpots[n.slot];
+          m.position.set(x, 1.15 + 0.027 * sin(t * 5), z);
+          m.rotation.y = x > 0 ? -1.63 : 1.63;
+          animateCrew(n, 0, false, true, -0.35 + 0.3 * sin(t * 4 + n.slot));
+          continue;
+        }
+        if (m.parent === ship) {
+          scene.add(m);
+          m.position.set(10.5, 0.66, 0);
+          n.ready = false;
+          n.route = [];
+          n.time = 0;
+        }
+        stroll(n, dt);
+        if (!n.ready) continue;
+        const job = jobs[n.role],
+          p = n.workplace;
+        n.time += dt;
+        if (n.time >= job.interval) {
+          n.time -= job.interval;
+          const amount = output(n, n.role);
+          if (n.role === 0) logs += amount;
+          else money += amount;
+          reward("+" + amount + " " + job.gain, p.x, p.z);
+          refresh();
+        }
+        const phase = n.time / job.interval;
+        if (n.role === 0) {
+          const chop = phase < 0.55,
+            carry = phase >= 0.55 && phase < 0.775;
+          const offset = chop ? 0 : 1.52 * (1 - abs(phase - 0.775) / 0.225);
+          m.position.set(p.x - offset, ground(p.x - offset, p.z), p.z);
+          m.rotation.y = carry ? -PI / 2 : PI / 2;
+          animateCrew(
+            n,
+            chop ? 0 : 0.48 * sin(n.time * 8),
+            carry,
+            chop,
+            -0.64 - 0.86 * sin(n.time * tau),
+          );
+        } else if (n.role === 1) {
+          const dist = 1 - abs(phase * 2 - 1),
+            direction = n.slot === 2 ? -1 : 1;
+          m.position.set(p.x + direction * dist * 2.15, 0.665, 0.12);
+          m.rotation.y = ((phase < 0.5 ? 1 : -1) * direction * PI) / 2;
+          animateCrew(n, 0.4 * sin(n.time * 8), phase < 0.5, false, 0);
         } else {
-          if (m.parent !== scene) scene.add(m);
-          if (mate.time < 5 && mate.time + dt >= 5) {
-            money += 5;
-            reward("+5 Gold", 10.3, 0.4);
-            refresh();
-          }
-          mate.time += dt;
-          if (mate.time >= 10) {
-            mate.time -= 10;
-
-            refresh();
-          }
-          const u = mate.time,
-            carry = u < 5;
-          m.position.set(4.3 + min(u, 10 - u) * 1.34, 0.665, 0.41);
-          m.rotation.y = carry ? PI / 2 : -PI / 2;
-          animateCrew(mate, 0.41 * sin(u * 8), carry, false, 0);
+          m.position.set(p.x, 0.66, p.z + 0.84 * sin(phase * PI) ** 2);
+          m.rotation.y = phase < 0.5 ? 0 : PI;
+          animateCrew(n, 0.22 * sin(n.time * 7), phase < 0.5, false, 0);
+          if (phase > 0.75)
+            n.joints[1].rotation.x = -2.05 + 0.35 * sin(n.time * 7);
         }
       }
     }
-
+    // Two neighbourhood games of catch. The ball travels between the moving children.
+    const games = [
+      [16, 17],
+      [20, 21],
+    ].map(([a, b]) => ({
+      a: residents[a],
+      b: residents[b],
+      ball: oval(scene, 0, 0, 0, 0.165, 0.165, 0.165, 0xffc336),
+    }));
+    function playCatch() {
+      for (let { a, b, ball } of games) {
+        const u = (t * 0.72) % 2,
+          phase = u < 1 ? u : 2 - u;
+        ball.position.lerpVectors(a.actor.position, b.actor.position, phase);
+        ball.position.y += 0.71 + 3.9 * phase * (1 - phase);
+        a.joints[1].rotation.x = -0.5 - 1.7 * max(0, 1 - 4 * phase);
+        b.joints[3].rotation.x = -0.5 - 1.7 * max(0, 4 * phase - 3);
+      }
+    }
     const visiblePeople = [pirate, ...residents.map((n) => n.actor)];
     const timer = new T.Clock();
     function frame() {
       const dt = min(0.1, timer.getDelta());
+      if (menu.open) {
+        requestAnimationFrame(frame);
+        return;
+      }
       clock.value = t += dt;
       work(dt);
+      playCatch();
       move(dt);
       ship.position.y = 0.064 * sin(t * 2);
       ship.rotation.z = 0.029 * sin(t * 1.72) - rudder * speed * 0.009;
       ship.rotation.x = 0.012 * cos(t * 1.8);
       smoke.forEach((m, i) => {
         const u = (t * 0.33 + i / 9) % 1;
-        m.position.set(-3.43 + u * u * 1.32, 5.58 + u * 2.1, -4.07 + u * 0.28);
+        m.position.set(-4.33 + u * u * 1.32, 5.58 + u * 2.1, -8.18 + u * 0.28);
         m.scale.setScalar(0.14 + 0.39 * u);
         m.material.opacity = 0.38 * (1 - u);
       });
@@ -1949,7 +2472,7 @@
       hint.textContent = aboard
         ? distance() < 5.6
           ? "E  ·  Am Steg anlegen"
-          : hypot(target.x + 20, target.z) > 53
+          : hypot(target.x + 33, target.z) > 62
             ? "Äusseres Riff  ·  Bitte wenden"
             : ""
         : distance() < 2.9
@@ -1957,18 +2480,19 @@
           : target.x > 3 && abs(target.z) < 1
             ? "Zum Ende des Stegs laufen"
             : "";
-      if (
-        !aboard &&
-        distance() >= 2.9 &&
-        target.x <= 3 &&
-        (!jack.hired || !mate.hired) &&
-        hypot(target.x - 1, target.z) < 7
-      )
-        hint.textContent = "H  ·  Personal anheuern";
+      if (!aboard && distance() >= 2.9) {
+        const n = nearPerson();
+        if (n)
+          hint.textContent =
+            "E · " +
+            n.name +
+            " · " +
+            (n.hired ? jobs[n.role].title : "Ansprechen");
+      }
       radar();
       renderer.render(scene, cam);
       showRewards();
-      displayPeople();
+
       requestAnimationFrame(frame);
     }
     frame();

@@ -2483,9 +2483,7 @@
           n.skills[0] +
           " Holz je Baum in 10 Minuten. Ich suche selbst den nächsten freien Baum.",
         "Ich bleibe an Bord. Mein Dienst bringt kein Gold ein.",
-        "Ich verkaufe pro Minute bis zu ein Holz für " +
-          (UNIT_PRICE + (n.skills[2] >= 4 ? 1 : 0)) +
-          " Gold, solange das Lager reicht.",
+        "Ich betreue den Marktstand. Holz verkaufst du selbst mit K. Derzeit bringt dieser Job keine Einnahmen.",
       ][i];
       get("deal").style.display = n.hired || full ? "none" : "flex";
       get("price").value = terms(n, i);
@@ -2510,8 +2508,7 @@
         aboard ||
         !Number.isSafeInteger(price) ||
         price <= 0 ||
-        price > 1000 ||
-        money < price / 3600
+        price > 1000
       )
         return;
       const slot = freeSlot(role);
@@ -2543,6 +2540,7 @@
         hired: true,
         ready: false,
         wage: price,
+        worked: 0,
         role,
         slot,
         job: nearest(x, z),
@@ -2601,7 +2599,7 @@
         const p = n.actor.getWorldPosition(vec());
         p.y += 1.98;
         p.project(cam);
-        n.tag.hidden = abs(p.x) > 1 || abs(p.y) > 1;
+        n.tag.hidden = aboard || inside || abs(p.x) > 1 || abs(p.y) > 1;
         if (n.tag.hidden) continue;
         n.tag.textContent = n.name;
         let x = ((p.x + 1) * innerWidth) / 2,
@@ -2650,7 +2648,6 @@
     let lastCheck = 0,
       nextSave = 0,
       treasureTime = 0,
-      pausedWages = false,
       saveError = false;
     const chest = group(scene, -37, ground(-37, 1), 1);
     box(chest, 0, 0.41, 0, 1.48, 0.82, 0.86, wood);
@@ -2747,75 +2744,44 @@
       refresh();
       saveGame();
     }
-    // Simulate one hour of production and sales in event order, without touching game state.
-    function forecast() {
-      const events = [],
-        wages = hourly();
-      const available = forest.filter((tree) => !tree.until).length;
-      for (const n of residents) {
-        if (!n.hired || n.role === 1) continue;
-        const interval = n.role === 0 ? FELL_SECONDS : 60;
-        for (
-          let at = interval - n.time + (n.ready ? 0 : 10);
-          at <= 3600;
-          at += interval + (n.role === 0 ? 10 : 0)
-        )
-          events.push({ at, n });
-      }
-      events.sort((a, b) => a.at - b.at || a.n.role - b.n.role);
-      let stock = logs,
-        revenue = 0,
-        produced = 0,
-        felled = 0,
-        sold = 0;
-      for (const { n } of events) {
-        if (n.role === 0) {
-          if (felled >= available) continue;
-          felled++;
-          produced += 7 + n.skills[0];
-          stock += 7 + n.skills[0];
-        } else if (stock) {
-          stock--;
-          sold++;
-          revenue += UNIT_PRICE + (n.skills[2] >= 4 ? 1 : 0);
+    const HOUR = 3600;
+    function pay(n, dt) {
+      // Keep a full unpaid hour pending. Only this worker pauses if gold runs out.
+      if (n.worked < HOUR) n.worked += dt;
+      while (n.worked >= HOUR - 1e-8) {
+        if (money < n.wage) {
+          n.worked = HOUR;
+          return false;
         }
+        n.worked = max(0, n.worked - HOUR);
+        money -= n.wage;
+        refresh();
+        saveGame();
       }
-      return { revenue, wages, net: revenue - wages, produced, sold, stock };
+      return true;
     }
     function economyPanel() {
-      const f = forecast(),
-        panel = document.createElement("section");
-      panel.className = "forecast";
-      panel.innerHTML =
+      const cost = hourly(),
+        area = document.createElement("section");
+      area.className = "forecast";
+      area.innerHTML =
         "<small>Schätzung für die nächste Spielstunde</small>" +
-        "<div>Automatischer Holzverkauf <b>+" +
-        f.revenue +
-        " Gold</b></div>" +
+        "<div>Automatische Einnahmen <b>0 Gold</b></div>" +
         "<div>Stundenlöhne <b>−" +
-        f.wages +
+        cost +
         " Gold</b></div>" +
-        '<div class="total">' +
-        (f.net < 0 ? "Verlust" : f.net > 0 ? "Gewinn" : "Saldo") +
-        ' <b style="color:' +
-        (f.net < 0 ? "#ff9d83" : "#87efd0") +
+        '<div class="total">Saldo <b style="color:' +
+        (cost ? "#ffad83" : "#91f9d0") +
         '">' +
-        (f.net > 0 ? "+" : "") +
-        f.net +
+        (cost ? "−" + cost : "0") +
         " Gold</b></div>" +
-        "<p>Holz · " +
+        "<p>" +
         logs +
-        " im Lager, +" +
-        f.produced +
-        " gefällt, " +
-        f.sold +
-        " verkauft. Rest " +
-        f.stock +
-        ".</p>" +
-        "<p>Ohne Beute und eigene Verkäufe. Geschätzt mit 10 Sekunden Wegzeit je Baum.</p>";
-      if (money + f.net < 0 || pausedWages)
-        panel.innerHTML +=
-          '<p style="color:#ffad83">Bei fehlendem Gold pausiert die Arbeit. Verkaufe Holz oder verkleinere deine Crew.</p>';
-      return panel;
+        " Holz im Lager. Eigene Verkäufe und Beute sind in der Schätzung nicht enthalten.</p>";
+      if (money < cost)
+        area.innerHTML +=
+          '<p style="color:#ffad83">Bei fehlendem Gold pausiert die betroffene Person bis zur Zahlung.</p>';
+      return area;
     }
     function roster() {
       const area = get("roster");
@@ -2829,17 +2795,17 @@
         line.textContent =
           n.name + " · " + jobs[n.role].title + " · " + n.wage + " Gold/h";
         const detail = document.createElement("p");
-        detail.textContent = pausedWages
-          ? "Lohn fehlt, Arbeit pausiert"
-          : !n.ready
-            ? "Auf dem Weg"
-            : n.role === 0
-              ? "Baum fällt in " + timeLabel(FELL_SECONDS - n.time)
-              : n.role === 1
-                ? "An Bord"
-                : logs
-                  ? "Verkauft ein Holz in " + timeLabel(60 - n.time)
-                  : "Wartet auf Holz";
+        const status = !n.ready
+          ? "Auf dem Weg"
+          : n.role === 0
+            ? "Baum fällt in " + timeLabel(FELL_SECONDS - n.time)
+            : n.role === 1
+              ? "An Bord"
+              : "Am Marktstand";
+        detail.textContent =
+          n.worked >= HOUR
+            ? "Lohn ausstehend · Arbeit pausiert"
+            : status + " · Lohn in " + timeLabel(HOUR - n.worked) + " Min.";
         const end = document.createElement("button");
         end.textContent = "Entlassen";
         end.disabled = aboard;
@@ -2855,7 +2821,7 @@
       }
       get("reply").textContent =
         (saveError ? "Speichern im Browser nicht möglich. " : "") +
-        "Löhne laufen anteilig während der Spielzeit. K am rot-weissen Marktstand verkauft Holz. Bei der Ruine westlich des Hafens liegt eine Truhe.";
+        "Der Lohn wird nach jeder vollen Spielstunde pro Person abgezogen. Holz verkaufst du selbst mit K am Marktstand. Bei der Ruine westlich des Hafens liegt eine Truhe.";
     }
     // A stump keeps the small trunk collision. A tree can have only one active cutter.
     function setGrowth(tree, deadline) {
@@ -2960,6 +2926,7 @@
                 name: n.name,
                 role: n.role,
                 wage: n.wage,
+                worked: n.worked,
                 time: n.time,
                 tree: forest.indexOf(n.tree),
                 x: n.actor.position.x,
@@ -2994,6 +2961,7 @@
           if (entry.role !== 1 && walkable(entry.x, entry.z))
             n.actor.position.set(entry.x, ground(entry.x, entry.z), entry.z);
           hire(n, entry.role, entry.wage, forest[entry.tree]);
+          n.worked = entry.worked ?? 0;
           if (entry.role === 1 && entry.ready) n.ready = true;
           if (entry.role !== 0 || n.tree === forest[entry.tree])
             n.time = entry.time;
@@ -3016,15 +2984,12 @@
         regrow(Date.now());
         refresh();
       }
-      const due = (hourly() * dt) / 3600;
-      pausedWages = money < due;
-      if (!pausedWages) money -= due;
       for (const n of residents) {
         if (!n.hired) {
           stroll(n, dt);
           continue;
         }
-        if (pausedWages) {
+        if (!pay(n, dt)) {
           animateCrew(n, 0, false, false, 0);
           continue;
         }
@@ -3039,13 +3004,6 @@
         else if (n.role === 1) deck(n);
         else {
           const p = n.workplace;
-          if (logs) n.time += dt;
-          if (n.time >= 60 && logs) {
-            n.time -= 60;
-            const earned = sell(1, UNIT_PRICE + (n.skills[2] >= 4 ? 1 : 0));
-            reward("+" + earned + " Gold", p.x, p.z);
-            saveGame();
-          }
           n.actor.position.set(p.x, 0.66, p.z + 0.36 * sin(t * 1.5) ** 2);
           n.actor.rotation.y = sin(t * 0.9) > 0 ? 0 : PI;
           animateCrew(

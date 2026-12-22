@@ -402,15 +402,8 @@
         z = v * 64 - 32;
       return [x, ground(x, z), z];
     });
-    const colors = [],
-      C = (s) => new T.Color(s),
-      clamp = (a, l = 0, h = 1) => min(h, max(l, a));
-    let pos = terrain.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      let x = pos.getX(i),
-        z = pos.getZ(i),
-        d = coast(x, z);
-      let path = min(
+    function road(x, z) {
+      return min(
         abs(x - 1.4 * sin(z * 0.45)) + 0.25 * max(0, abs(z) - 6),
         abs(z) + max(0, -x - 6),
         abs(z + 6.5 + 1.6 * sin(x * 0.28)) + max(0, x + 4, -x - 27),
@@ -420,6 +413,16 @@
         abs(z - 5) + max(0, x, -x - 8),
         abs(z + 5) + max(0, x, -x - 7),
       );
+    }
+    const colors = [],
+      C = (s) => new T.Color(s),
+      clamp = (a, l = 0, h = 1) => min(h, max(l, a));
+    let pos = terrain.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i),
+        z = pos.getZ(i),
+        d = coast(x, z);
+      let path = road(x, z);
       let c = C(0x78ac34).lerp(
         C(0xb5c84e),
         0.45 + 0.22 * cos(x * 1.7 + z) + 0.26 * sin(z * 2.4),
@@ -473,6 +476,8 @@
     const rocks = [],
       circles = [];
     function rock(x, z, r, h, d, color) {
+      // Include the full stone footprint plus a clear shoulder on both sides.
+      if (road(x, z) < 2.28 + 1.7 * max(r, d)) return;
       rocks.push([x, z, r, d]);
       oval(world, x, ground(x, z), z, r, h, d, color);
     }
@@ -691,6 +696,7 @@
         z = sin(a) * r,
         y = ground(x, z);
       if (
+        road(x, z) < 1.95 ||
         abs(x) < 2.1 ||
         (x > -5 && z > 1 && z < 9) ||
         (x < -16 && z > 9 && z < 19 && x > -32) ||
@@ -1264,24 +1270,26 @@
     }
     resize();
     addEventListener("resize", resize);
-    function walkable(x, z) {
+    function walkable(x, z, margin = 0) {
       const pier = x > 3 && x < 11.12 && abs(z) < 0.89;
-      if (!pier && coast(x, z) > -0.52) return false;
+      if (!pier && coast(x, z) > -0.52 - margin) return false;
       if (
         blocks.some(([u, v, w, h, a = 0]) => {
           const dx = x - u,
             dz = z - v;
           return (
-            abs(dx * cos(a) - dz * sin(a)) < w + 0.32 &&
-            abs(dx * sin(a) + dz * cos(a)) < h + 0.32
+            abs(dx * cos(a) - dz * sin(a)) < w + (0.32 + margin) &&
+            abs(dx * sin(a) + dz * cos(a)) < h + (0.32 + margin)
           );
         })
       )
         return false;
       return !circles.some(
         ([u, v, w, h]) =>
-          abs(x - u) < w + 0.34 &&
-          ((x - u) / (w + 0.34)) ** 2 + ((z - v) / (h + 0.34)) ** 2 < 1,
+          abs(x - u) < w + (0.34 + margin) &&
+          ((x - u) / (w + (0.34 + margin))) ** 2 +
+            ((z - v) / (h + (0.34 + margin))) ** 2 <
+            1,
       );
     }
     function clearSea(x, z, a) {
@@ -1501,6 +1509,227 @@
     }
     const jack = worker(0x268741, true),
       mate = worker(0x1c65af, false);
+    // A small shared walking grid. Prefer the painted trails and use the
+    // captain's collisions even for the diagonal steps between grid points.
+    const paths = new Map(),
+      cell = 0.5;
+    const nodeAt = (i, j) => paths.get(i * 256 + j);
+    for (let i = -90; i <= 22; i++)
+      for (let j = -55; j <= 55; j++) {
+        const x = i * cell,
+          z = j * cell;
+        if (walkable(x, z, 0.065))
+          paths.set(i * 256 + j, {
+            x,
+            z,
+            i,
+            j,
+            cost: 1 + min(3, max(0, road(x, z) - 0.75) * 2),
+            links: [],
+          });
+      }
+    function segment(a, b) {
+      const n = Math.ceil(hypot(a.x - b.x, a.z - b.z) / 0.09);
+      for (let k = 1; k <= n; k++)
+        if (
+          !walkable(
+            a.x + ((b.x - a.x) * k) / n,
+            a.z + ((b.z - a.z) * k) / n,
+            0.056,
+          )
+        )
+          return false;
+      return true;
+    }
+    for (const a of paths.values()) {
+      for (const [di, dj] of [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [1, -1],
+      ]) {
+        const b = nodeAt(a.i + di, a.j + dj);
+        if (!b || !segment(a, b)) continue;
+        const cost = (a.cost + b.cost) * 0.5 * hypot(di, dj);
+        a.links.push([b, cost]);
+        b.links.push([a, cost]);
+      }
+    }
+    function nearest(x, z) {
+      const i = Math.round(x / cell),
+        j = Math.round(z / cell);
+      for (let r = 0; r < 7; r++)
+        for (let u = -r; u <= r; u++)
+          for (let v = -r; v <= r; v++) {
+            const a = nodeAt(i + u, j + v);
+            if (a && (!walkable(x, z) || segment({ x, z }, a))) return a;
+          }
+    }
+    function route(start, goal) {
+      const open = new Set([start]),
+        prev = new Map(),
+        cost = new Map([[start, 0]]);
+      while (open.size) {
+        let a,
+          score = Infinity;
+        for (const n of open) {
+          const value = cost.get(n) + hypot(goal.i - n.i, goal.j - n.j);
+          if (value < score) {
+            a = n;
+            score = value;
+          }
+        }
+        if (a === goal) {
+          const result = [];
+          for (let n = a; n; n = prev.get(n)) result.unshift(n);
+          return result;
+        }
+        open.delete(a);
+        for (const [b, weight] of a.links) {
+          const g = cost.get(a) + weight;
+          if (g >= (cost.get(b) ?? Infinity)) continue;
+          cost.set(b, g);
+          prev.set(b, a);
+          open.add(b);
+        }
+      }
+      return [];
+    }
+    const residents = [];
+    function resident(npc, stops, pace) {
+      const itinerary = stops.map(([x, z]) => nearest(x, z));
+      const first = itinerary[0];
+      Object.assign(npc, {
+        itinerary,
+        pace,
+        stop: 0,
+        wait: 0,
+        steps: 0,
+        route: [],
+        ready: false,
+      });
+      npc.actor.position.set(first.x, ground(first.x, first.z), first.z);
+      npc.actor.visible = true;
+      animateCrew(npc, 0, false, false, 0);
+      residents.push(npc);
+    }
+    resident(
+      jack,
+      [
+        [-2, 1],
+        [1.5, 4],
+        [-1, 2],
+        [-2.5, 0.5],
+      ],
+      1.36,
+    );
+    resident(
+      mate,
+      [
+        [3, -1],
+        [6, 0.5],
+        [2.5, 0],
+        [1, -3],
+      ],
+      1.57,
+    );
+    resident(
+      worker(0x933548, true),
+      [
+        [-1, -4.5],
+        [1.5, -3],
+        [-1.5, -1.5],
+      ],
+      1.18,
+    );
+    resident(
+      worker(0xa84b28, false),
+      [
+        [-2, 5],
+        [0.5, 8],
+        [-8, 11],
+        [-15, 9],
+      ],
+      1.47,
+    );
+    resident(
+      worker(0x7544ab, true),
+      [
+        [-10, 3],
+        [-10, 7],
+        [-3, 8],
+        [-2, 2],
+      ],
+      1.22,
+    );
+    resident(
+      worker(0x267c83, false),
+      [
+        [-17, -6],
+        [-9, -5],
+        [-3, -5],
+        [-8, -5],
+      ],
+      1.54,
+    );
+    resident(
+      worker(0xf08d2a, true),
+      [
+        [-25, 10],
+        [-26, 1],
+        [-37, 1],
+        [-26, 1],
+      ],
+      1.24,
+    );
+    function stroll(npc, dt) {
+      if (npc.ready) return;
+      const p = npc.actor.position;
+      if (npc.wait > 0) {
+        npc.wait -= dt;
+        return;
+      }
+      if (!npc.route.length) {
+        npc.stop = (npc.stop + 1) % npc.itinerary.length;
+        const dest = npc.hired ? npc.job : npc.itinerary[npc.stop];
+        npc.route = route(nearest(p.x, p.z), dest);
+        if (!npc.route.length) {
+          npc.wait = 1;
+          return;
+        }
+        if (npc.hired) npc.route.push(npc.workplace);
+      }
+      let budget = dt * (npc.hired ? 2.8 : npc.pace);
+      while (npc.route.length && budget > 0) {
+        let to = npc.route[0],
+          dx = to.x - p.x,
+          dz = to.z - p.z,
+          d = hypot(dx, dz);
+        if (d < 0.0001) {
+          npc.route.shift();
+          continue;
+        }
+        const step = min(budget, d);
+        p.x += (step * dx) / d;
+        p.z += (step * dz) / d;
+        budget -= step;
+        npc.steps += step * 5.3;
+        const yaw = npc.actor.rotation.y,
+          delta = atan2(dx, dz) - yaw;
+        npc.actor.rotation.y += atan2(sin(delta), cos(delta)) * min(1, dt * 10);
+        if (step === d) npc.route.shift();
+      }
+      const stride = 0.49 * sin(npc.steps);
+      p.y =
+        (p.x > 3 && abs(p.z) < 0.9 ? 0.66 : ground(p.x, p.z)) +
+        0.058 * abs(stride);
+      animateCrew(npc, stride, false, false, 0);
+      if (!npc.route.length) {
+        animateCrew(npc, 0, false, false, 0);
+        if (npc.hired) npc.ready = true;
+        else npc.wait = 0.7 + rnd() * 2.1;
+      }
+    }
     function refresh() {
       get("coins").textContent = money;
       get("timber").textContent = logs;
@@ -1517,7 +1746,11 @@
     function employ(npc, cost) {
       if (!menu.open || npc.hired || money < cost) return;
       money -= cost;
-      npc.hired = npc.actor.visible = true;
+      npc.hired = true;
+      npc.wait = 0;
+      npc.route = [];
+      npc.workplace = npc === jack ? { x: 2.08, z: 5.83 } : { x: 4.3, z: 0.41 };
+      npc.job = nearest(npc.workplace.x, npc.workplace.z);
       refresh();
       menu.close();
     }
@@ -1537,6 +1770,33 @@
       r.rotation.x = -walk;
       a.rotation.x = carry ? -1.46 : -walk;
       b.rotation.x = carry ? -1.46 : tool ? stroke : walk;
+    }
+    const labels = [jack, mate].map((npc, i) => {
+      const tag = document.createElement("div");
+      tag.style.cssText =
+        "position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#082b3bdb;color:#ffe2a2;padding:3px 8px;border-radius:9px;font:600 12px system-ui";
+      tag.textContent = i ? "Bruno · Matrose" : "Tomás · Holzfäller";
+      document.body.append(tag);
+      return { npc, tag };
+    });
+    function displayPeople() {
+      let lastX = -999,
+        lastY = -999;
+      for (const { npc, tag } of labels) {
+        const p = npc.actor.position.clone(),
+          distance = p.distanceTo(pirate.position);
+        tag.hidden = npc.ready || aboard || distance > 5 || camZoom > 1.45;
+        if (tag.hidden) continue;
+        p.y += 3.05;
+        p.project(cam);
+        const x = (1 + p.x) * innerWidth * 0.5;
+        let y = (1 - p.y) * innerHeight * 0.5;
+        if (abs(x - lastX) < 130 && abs(y - lastY) < 25) y = lastY - 26;
+        tag.style.left = x + "px";
+        tag.style.top = y + "px";
+        lastX = x;
+        lastY = y;
+      }
     }
     const rewards = [];
     function reward(label, x, z) {
@@ -1570,7 +1830,9 @@
       get("hire").title = get("hire").disabled
         ? "Am Hafen verfügbar"
         : "Crew einstellen";
-      if (jack.hired) {
+      if (aboard && mate.hired) mate.ready = true;
+      for (const person of residents) stroll(person, dt);
+      if (jack.ready) {
         if (jack.time < 6 && jack.time + dt >= 6) {
           logs += 3;
           reward("+3 Holz", -1, 5.83);
@@ -1600,7 +1862,7 @@
           -0.58 - 0.86 * sin(u * 2 * PI),
         );
       }
-      if (mate.hired) {
+      if (mate.ready) {
         const m = mate.actor;
         if (aboard) {
           if (m.parent !== ship) ship.add(m);
@@ -1629,6 +1891,7 @@
       }
     }
 
+    const visiblePeople = [pirate, ...residents.map((n) => n.actor)];
     const timer = new T.Clock();
     function frame() {
       const dt = min(0.1, timer.getDelta());
@@ -1656,7 +1919,7 @@
         s.scale.z = 1 + 0.023 * sin(t * 3) + 0.012 * abs(speed);
       leaves.forEach((l, i) => {
         let alpha = 1;
-        for (let who of [pirate, jack.actor]) {
+        for (let who of visiblePeople) {
           if (!who.visible || who.parent !== scene) continue;
           const dx = l.position.x - who.position.x,
             dz =
@@ -1705,6 +1968,7 @@
       radar();
       renderer.render(scene, cam);
       showRewards();
+      displayPeople();
       requestAnimationFrame(frame);
     }
     frame();

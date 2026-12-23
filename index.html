@@ -1,8 +1,7 @@
 <!doctype html>
-<html lang="de">
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Port Fortuna · Piratenspiel</title>
+<html lang="de-CH">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Port Fortuna • Herrschaft der Inseln</title>
   <style>
     * {
       box-sizing: border-box;
@@ -10,3148 +9,2532 @@
     body {
       margin: 0;
       overflow: hidden;
-      color: #fff5d8;
-      font: 15px system-ui;
-      background: #075077;
+      background: #083957;
+      color: #ffefd1;
+      font:
+        14px "Trebuchet MS",
+        sans-serif;
       user-select: none;
     }
     canvas {
       display: block;
+      touch-action: none;
+    }
+    #sea {
+      width: 100vw;
+      height: 100dvh;
+      cursor: grab;
+    }
+    .panel,
+    dialog {
+      background: linear-gradient(160deg, #153949fa, #081e2cfb 75%);
+      border: 1px solid #bd985b;
+      border-radius: 13px;
+      box-shadow:
+        0 5px 16px #021a2980,
+        inset 0 0 0 3px #102a36;
+      color: inherit;
+      padding: 13px;
     }
     header,
-    footer,
-    #action,
-    #map {
-      position: absolute;
-      background: linear-gradient(#103748f5, #071c2af7);
-      border: 2px solid #e3b45b;
-      box-shadow:
-        0 4px 15px #00162a55,
-        inset 0 0 0 3px #071d26;
-      border-radius: 15px;
+    .row,
+    nav {
       display: flex;
       align-items: center;
-      gap: 14px;
-      padding: 12px 18px;
-      pointer-events: none;
+      gap: 8px;
     }
     header {
-      top: 20px;
-      left: 20px;
-    }
-    strong {
-      font: bold 24px Georgia;
-    }
-    small {
-      display: block;
-      color: #f5c771;
-      font: bold 11px system-ui;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      margin-top: 3px;
-    }
-    footer,
-    #action {
-      left: 50%;
-      bottom: 20px;
-      transform: translateX(-50%);
-      white-space: nowrap;
-      font-weight: 600;
-      font-size: 14px;
-    }
-    kbd {
-      color: #ffdc8e;
-      border: 1px solid #ae9159;
-      border-radius: 5px;
-      font: bold 13px system-ui;
-      padding: 2px 6px;
-      margin-right: 3px;
-    }
-    #action {
-      bottom: 84px;
-      border-radius: 24px;
-      color: white;
-    }
-    #map {
-      right: 20px;
-      bottom: 20px;
-      padding: 5px;
-      border-radius: 50%;
-    }
-    #action:empty {
-      display: none;
-    }
-    @media (max-width: 900px) {
-      #map {
-        top: 10px;
-        bottom: auto;
-        right: 10px;
-        transform: scale(0.74);
-        transform-origin: top right;
-      }
-      footer {
-        font-size: 12px;
-        gap: 6px;
-        padding: 10px;
-      }
-      header {
-        top: 10px;
-        left: 10px;
-        transform: scale(0.8);
-        transform-origin: top left;
-      }
-    }
-    #stock,
-    dialog {
-      color: #fff3ce;
-      background: linear-gradient(140deg, #143c49fa, #061c29fc);
-      border: 2px solid #e6b65e;
-      border-radius: 15px;
-      box-shadow: 0 6px 17px #00141b45;
-    }
-    #stock {
       position: absolute;
-      top: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 11px 18px;
-      display: flex;
-      gap: 18px;
-      align-items: center;
-      font-size: 16px;
-    }
-    #stock b {
-      color: #ffcf69;
-      font-size: 19px;
-    }
-    button {
-      font: 600 14px system-ui;
-      background: #f6c361;
-      color: #142933;
-      border: 0;
-      border-radius: 7px;
-      padding: 8px 13px;
-      cursor: pointer;
-    }
-    button:hover {
-      background: #ffe2a1;
-    }
-    button:disabled {
-      background: #25535c;
-      color: #d8f1da;
-      cursor: default;
-    }
-    dialog {
-      width: min(410px, 92vw);
-      padding: 24px;
-    }
-    dialog::backdrop {
-      background: #02182980;
-    }
-    dialog h2 {
-      font: bold 27px Georgia;
-      margin: 4px 0;
-    }
-    dialog p {
-      font-size: 14px;
-      line-height: 1.55;
-      color: #daedf0;
-      margin: 6px 0 14px;
-    }
-    dialog article {
-      border-top: 1px solid #f6c36152;
-      padding: 15px 0 6px;
-      margin-top: 10px;
-    }
-    dialog h3 {
-      margin: 0;
-      font: bold 20px Georgia;
-    }
-    #close {
-      float: right;
-      background: none;
-      color: #ffcf69;
-      font-size: 21px;
-      padding: 0 6px;
-    }
-    @media (max-width: 920px) {
-      #stock {
-        top: 72px;
-        left: 10px;
-        transform: scale(0.83);
-        transform-origin: top left;
-      }
-    }
-    #stock {
-      white-space: nowrap;
-      gap: 12px;
-    }
-    #crew {
-      max-height: 88vh;
-      width: min(446px, 92vw);
-      overflow: auto;
-    }
-    #roles {
-      display: grid;
-      gap: 7px;
-      margin: 13px 0;
-    }
-    #roles button {
-      display: flex;
+      inset: 0 0 auto;
       justify-content: space-between;
-      align-items: center;
-      background: #214e5a;
-      border: 1px solid #55808a;
-      color: white;
-      text-align: left;
+      background: linear-gradient(#102f40, #071d2b);
+      height: 67px;
+      border-bottom: 2px solid #b18951;
+      padding: 0 18px;
+      box-shadow: 0 4px 16px #00253877;
     }
-    #roles button[aria-pressed="true"] {
-      border-color: #ffda75;
-      background: #35616a;
+    h1,
+    h2,
+    h3 {
+      margin: 0;
+      font-family: Georgia, serif;
     }
-    #roles em {
-      font: 14px system-ui;
-      color: #ffce6e;
+    h1 {
+      font-size: 23px;
       letter-spacing: 1px;
     }
-    #deal {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-      flex-wrap: wrap;
+    h2 {
+      font-size: 19px;
     }
-    #price {
-      width: 98px;
-      padding: 8px;
-      border-radius: 6px;
-      border: 1px solid #dfbb6d;
-      background: #fff3cd;
-      font: bold 16px system-ui;
-    }
-    #reply {
-      color: #ffd58c;
-      margin: 12px 0 0;
-    }
-    #info {
-      min-height: 42px;
-    }
-    @media (max-width: 1020px) {
-      #stock {
-        top: 97px;
-        left: 10px;
-        transform-origin: top left;
-        transform: scale(0.85);
-      }
-    }
-    .forecast {
-      padding: 13px 14px;
-      border: 1px solid #5b7c80;
-      border-radius: 12px;
-      background: #071e2c80;
-      margin: 12px 0;
-    }
-    .forecast div {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      margin: 8px 0;
-      font-size: 14px;
-    }
-    .forecast .total {
-      border-top: 1px solid #466979;
-      font-size: 18px;
-      padding-top: 9px;
-    }
-    .forecast p {
-      margin: 6px 0 0;
+    small,
+    .sub {
+      color: #a6c5ca;
       font-size: 12px;
+      line-height: 1.45;
     }
-    #crew {
-      max-height: 86vh;
+    .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      font-weight: bold;
+      letter-spacing: 1.8px;
+      color: #e8bd78;
     }
-    #hire {
+    button,
+    select {
+      border-radius: 7px;
+      background: linear-gradient(#264e60, #183749);
+      border: 1px solid #52727b;
+      color: #fff0ce;
+      font: 600 13px inherit;
+      font-family: inherit;
+      font-weight: bold;
+      cursor: pointer;
+      padding: 9px 11px;
+    }
+    button:hover,
+    select:hover {
+      filter: brightness(1.25);
+      border-color: #ffd889;
+    }
+    button:disabled {
+      opacity: 0.47;
+      cursor: default;
+    }
+    .active,
+    .gold {
+      color: #342313;
+      background: linear-gradient(#ffe199, #dba04c);
+      border-color: #ffe3a0;
+    }
+    .danger {
+      background: #873e32;
+      border-color: #ff8662;
+    }
+    b {
+      color: #ffdc93;
+    }
+    .res {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 11px;
+      font-size: 18px;
+      font-weight: bold;
       font-variant-numeric: tabular-nums;
     }
+    .res small {
+      display: block;
+      color: #82deba;
+      font-size: 11px;
+    }
+    #left,
+    #right,
+    #mapbox,
+    #dock,
+    #zoom,
+    #note {
+      position: absolute;
+    }
+    #left {
+      left: 16px;
+      top: 83px;
+      width: 214px;
+      max-height: calc(100dvh - 305px);
+      overflow: auto;
+    }
+    #right {
+      right: 16px;
+      top: 83px;
+      width: 244px;
+      max-height: calc(100dvh - 285px);
+      overflow: auto;
+    }
+    #mapbox {
+      bottom: 16px;
+      left: 16px;
+      padding: 8px;
+    }
+    #mini {
+      width: 194px;
+      height: 146px;
+      cursor: crosshair;
+      border-radius: 7px;
+    }
+    #dock {
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(690px, calc(100% - 470px));
+      padding: 10px 13px;
+      max-height: 50vh;
+      overflow: auto;
+    }
+    #zoom {
+      bottom: 16px;
+      right: 16px;
+      display: flex;
+      gap: 5px;
+    }
+    #note {
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      pointer-events: none;
+      max-width: 45vw;
+      padding: 10px 18px;
+      background: #0b2536eb;
+      border: 1px solid #dbaf66;
+      border-radius: 22px;
+    }
+    #note:empty {
+      display: none;
+    }
+    .between {
+      justify-content: space-between;
+    }
+    .wide {
+      width: 100%;
+    }
+    .item {
+      margin-top: 7px;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+    }
+    nav button {
+      flex: 1;
+      padding: 8px 3px;
+    }
+    #cards {
+      display: flex;
+      gap: 6px;
+      margin-top: 9px;
+      overflow: auto;
+    }
+    #cards button {
+      flex: 1;
+      min-width: 84px;
+      padding: 5px 3px;
+      font-size: 12px;
+    }
+    #cards canvas {
+      margin: auto;
+    }
+    #cards small {
+      font-size: 11px;
+    }
+    hr {
+      border: 0;
+      border-top: 1px solid #50707c;
+      margin: 10px 0;
+    }
+    progress {
+      accent-color: #69d4ae;
+      height: 9px;
+      width: 100%;
+    }
+    dialog {
+      width: min(470px, 94vw);
+      padding: 23px;
+      line-height: 1.55;
+    }
+    dialog::backdrop {
+      background: #00121db0;
+    }
+    p {
+      margin: 10px 0;
+    }
+    #guide {
+      margin-top: 8px;
+      line-height: 1.45;
+    }
+    #fleets {
+      max-height: 24vh;
+      overflow: auto;
+    }
+    .counter {
+      width: 23px;
+      text-align: center;
+    }
+    .shiprow {
+      display: grid;
+      grid-template-columns: 1fr 35px 40px 35px;
+      align-items: center;
+      margin: 5px 0;
+    }
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #527686 #0b2937;
+    }
+    @media (max-width: 1120px) {
+      header {
+        padding: 0 6px;
+      }
+      .res {
+        margin: 0 3px;
+      }
+      button {
+        padding: 7px;
+      }
+      #dock {
+        width: calc(100% - 370px);
+        left: 54%;
+      }
+      #right {
+        width: 208px;
+      }
+      #zoom {
+        flex-direction: column;
+      }
+      h1 {
+        font-size: 18px;
+      }
+      #left {
+        width: 183px;
+      }
+    }
+    @media (max-width: 860px) {
+      .brand,
+      .optional {
+        display: none;
+      }
+      #left,
+      #right,
+      #mapbox,
+      #dock,
+      #zoom,
+      header {
+        zoom: 0.8;
+      }
+      #dock {
+        width: calc(125vw - 340px);
+      }
+    }
+    @media (max-width: 640px) {
+      header {
+        zoom: 0.67;
+        height: 84px;
+        flex-wrap: wrap;
+        gap: 0;
+      }
+      #left,
+      #right {
+        top: 80px;
+        max-height: 33vh;
+        zoom: 0.72;
+        width: 178px;
+      }
+      #left {
+        left: 4px;
+      }
+      #right {
+        right: 4px;
+      }
+      #dock {
+        left: 1%;
+        transform: none;
+        bottom: 4px;
+        width: 122vw;
+        max-height: 32vh;
+      }
+      #mapbox {
+        bottom: 35vh;
+        left: 5px;
+        zoom: 0.54;
+      }
+      #zoom {
+        bottom: 35vh;
+      }
+      #note {
+        top: 40vh;
+        z-index: 2;
+      }
+      .res {
+        font-size: 15px;
+      }
+    }
+    .overview #left,
+    .overview #right,
+    .overview #mapbox,
+    .overview:not(.choosing) #dock {
+      display: none;
+    }
+    .overview.choosing #dock {
+      bottom: 6px;
+    }
+    .overview.choosing #dock p {
+      margin: 4px 0;
+    }
+    .overview #zoom {
+      flex-direction: row;
+    }
+    #note {
+      top: auto;
+      bottom: 27%;
+      font-size: 13px;
+    }
+    #left .item,
+    #right .item {
+      padding: 6px;
+    }
   </style>
-  <div id="stock">
-    <span><b id="coins">2400</b> Gold</span
-    ><span><b id="timber">0</b> Holz</span
-    ><button id="hire">Schiff 0/7 · H</button>
-  </div>
-  <dialog id="crew" aria-labelledby="person">
-    <button id="close" aria-label="Schliessen">×</button>
-    <small id="subtitle">Port Fortuna</small>
-    <h2 id="person"></h2>
-    <div id="choices">
-      <div id="roles"></div>
-      <p id="info"></p>
-      <form id="deal">
-        <label for="price">Gold/h</label
-        ><input type="number" id="price" min="1" step="1" required /><button
-          id="offer"
-        >
-          Angebot machen
-        </button>
-      </form>
-    </div>
-    <div id="roster"></div>
-    <p id="reply" aria-live="polite"></p>
-  </dialog>
+  <canvas id="sea"></canvas>
   <header>
-    <svg width="38" height="40" viewBox="0 0 40 40" fill="#fbd077">
-      <circle
-        cx="20"
-        cy="6"
-        r="4"
-        stroke="#fbd077"
-        stroke-width="3"
-        fill="none"
-      />
-      <path
-        d="M18 10H22V32Q31 30 33 24L29 23L38 17L39 28L36 26Q31 36 20 39Q8 36 4 26L1 28L2 17L11 23L7 24Q10 31 18 32Z M10 13H30V16H10Z"
-      />
-    </svg>
-    <div><strong>Port Fortuna</strong><small id="mode">Am Hafen</small></div>
+    <div class="row brand">
+      <canvas id="crest" width="46" height="48"></canvas>
+      <div>
+        <h1>Port Fortuna</h1>
+        <div class="label">Herrschaft der Inseln</div>
+      </div>
+    </div>
+    <div class="row" id="goods"></div>
+    <div class="row">
+      <b id="clock"></b>
+      <div class="row" id="speeds"></div>
+      <button data-a="help">?</button><button data-a="menu">☰ Menü</button>
+    </div>
   </header>
-  <div id="map">
-    <canvas
-      width="280"
-      height="280"
-      style="width: 140px; height: 140px; border-radius: 50%"
-    ></canvas>
+  <section class="panel" id="left"></section>
+  <section class="panel" id="right"></section>
+  <div id="mapbox" class="panel">
+    <div class="row between" style="padding: 1px 3px 7px">
+      <span class="label">Seekarte</span><b id="score"></b>
+    </div>
+    <canvas id="mini" width="388" height="292"></canvas>
   </div>
-  <footer></footer>
-  <div id="action">Insel wird geladen …</div>
-  <script
-    src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
-    crossorigin="anonymous"
-    integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O"
-  ></script>
+  <div id="dock" class="panel"></div>
+  <div id="zoom">
+    <button data-a="world">Seekarte</button><button data-a="out">−</button><button data-a="in">+</button>
+  </div>
+  <div id="note"></div>
+  <dialog id="modal"></dialog>
   <script>
-    const hint = document.querySelector("#action");
-    window.onerror = () =>
-      (hint.textContent =
-        "Start fehlgeschlagen. Bitte Internetverbindung und WebGL prüfen.");
-    const T = THREE,
-      scene = new T.Scene(),
-      cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 170);
-    const renderer = new T.WebGLRenderer({ antialias: true });
-    document.body.append(renderer.domElement);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = T.PCFSoftShadowMap;
-    const { sin, cos, PI, hypot, atan2, min, max, abs } = Math,
-      tau = 2 * PI;
-    let seed = 33;
-    function rnd() {
-      seed = (seed * 16807) % 2147483647;
-      return seed / 2147483647;
+    "use strict";
+    const $ = (id) => document.getElementById(id),
+      sea = $("sea"),
+      c = sea.getContext("2d"),
+      modal = $("modal");
+    const { sin, cos, atan2, hypot, floor, round, min, max, PI } = Math,
+      TAU = 2 * PI,
+      clamp = (v, a, b) => max(a, min(v, b)),
+      dist = (a, b) => hypot(a.x - b.x, a.y - b.y),
+      angle = (a, b) => atan2(b.y - a.y, b.x - a.x),
+      point = (p, a, d) => ({ x: p.x + cos(a) * d, y: p.y + sin(a) * d });
+    const names =
+      "Maravilla|Fort Rubis|Trinidad|San Felipe|Tortuga|La Palma|Kap Sturm|Santa Clara|Westwind|Nassau|Isla Dorada|Bellevue|Port Fortuna|Rum Cay|Isla Verde|Port Royal|Sonnenriff|San Juan|Antigua|Punta Roja|Korallenbucht|La Perla|Saphirhafen|Puerto Sol|Barbuda".split(
+        "|",
+      );
+    const teams = [
+        "Deine Flotte",
+        "Rote Korsaren",
+        "Sonnenbund",
+        "Violette Liga",
+        "Smaragdgarde",
+        "Freibeuter",
+      ],
+      colors = ["#53c6ff", "#ff6655", "#ffc343", "#d59aff", "#71ed99", "#f3e7c5"];
+    const resources = ["Gold", "Holz", "Rum"],
+      bonus = ["Goldmine", "Wald", "Zuckerrohr"],
+      types = ["Fort", "Kanone", "Mörser", "Kettenturm", "Mine", "Sägewerk", "Brennerei", "Werft"];
+    // Gold, Holz, Rum, Bauzeit, Trefferpunkte, Reichweite, Schaden, Nachladezeit
+    const specs = [
+      [220, 140, 30, 50, 1100, 320, 12, 2.7],
+      [75, 65, 0, 12, 340, 246, 18, 2.2],
+      [135, 90, 15, 19, 265, 300, 31, 5],
+      [85, 65, 5, 14, 280, 220, 9, 2.6],
+      [80, 50, 0, 15, 190],
+      [65, 40, 0, 12, 190],
+      [70, 55, 0, 14, 190],
+      [145, 110, 10, 25, 360],
+    ];
+    const desc = [
+      "Stärkeres Hauptfort und höheres Grundeinkommen",
+      "Schnelles Feuer gegen Schiffe und Piraten",
+      "Flächenschaden im Umkreis von 60",
+      "Verlangsamt getroffene Gegner",
+      "Produziert Gold",
+      "Liefert Bauholz",
+      "Versorgt deine Besatzungen mit Rum",
+      "Baut Schiffe, höhere Stufen verkürzen die Bauzeit",
+    ];
+    const boats = ["Schaluppe", "Fregatte", "Galeone", "Transporter", "Feuerschiff", "Lazarett"];
+    // Kosten, Sekunden, HP, Fahrt, Reichweite, Schaden, Intervall
+    const hull = [
+      [45, 25, 8, 10, 140, 27, 150, 10, 2.3],
+      [95, 65, 18, 23, 315, 21, 185, 22, 3],
+      [175, 120, 30, 42, 640, 16, 200, 38, 3.7],
+      [80, 50, 24, 20, 215, 20, 0, 0, 1],
+      [60, 35, 10, 14, 130, 25, 0, 190, 1],
+      [110, 70, 20, 26, 190, 21, 170, 14, 2.5],
+    ];
+    const detail = [
+      "Schneller Begleitschutz",
+      "Allrounder mit schweren Kanonen",
+      "Hohe Reichweite und Panzerung",
+      "Setzt acht Piraten zur Eroberung ab",
+      "Rammt die Küste und explodiert",
+      "Repariert beschädigte Schiffe",
+    ];
+    let G,
+      focus,
+      cam,
+      tab,
+      mode,
+      selection,
+      speed = 1,
+      lastSpeed = 1,
+      W,
+      H,
+      timer,
+      fx = [],
+      seed,
+      hover,
+      followId,
+      dirty = true;
+    function rng() {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
-    const vec = (x, y, z) => new T.Vector3(x, y, z);
-    const world = new T.Group();
-    scene.add(world);
-    const light = new T.DirectionalLight(0xffedc6, 2.35);
-    light.target.position.set(-31, 0, 0);
-    scene.add(light.target);
-    light.position.set(-66, 56, 18);
-    light.castShadow = true;
-    Object.assign(light.shadow.camera, {
-      left: -53,
-      right: 53,
-      top: 53,
-      bottom: -53,
-      near: 0.1,
-      far: 155,
-    });
-    light.shadow.mapSize.set(2048, 2048);
-    light.shadow.normalBias = 0.024;
-    light.shadow.bias = -0.00018;
-    scene.add(light, new T.HemisphereLight(0xfffaff, 0xffdfc6, 1.48));
-    const paints = new Map();
-    function put(p, o, x, y, z) {
-      o.position.set(x, y, z);
-      p.add(o);
-      return o;
+    function pick(list) {
+      return list[floor(rng() * list.length)];
     }
-    function group(p, ...args) {
-      return put(p, new T.Group(), ...args);
+    function building(t, x, y, time = 0) {
+      let hp = specs[t][4];
+      return { t, x, y, hp, max: hp, lv: 1, wait: time, duration: time, cd: 0 };
     }
-    function mesh(p, g, c, x = 0, y = 0, z = 0) {
-      if (!paints.has(c))
-        paints.set(
-          c,
-          new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }),
-        );
-      let m = put(p, new T.Mesh(g, paints.get(c)), x, y, z);
-      m.castShadow = m.receiveShadow = true;
-      return m;
+    function start(level = 1) {
+      seed = 608;
+      G = {
+        time: 0,
+        level,
+        id: 1,
+        isles: [],
+        fleets: [],
+        shots: [],
+        wallet: teams.map(() => [450, 350, 125]),
+        next: [0, 90, 120, 150, 180],
+        fire: 0,
+        events: [],
+        end: "",
+      };
+      for (let i = 0; i < 25; i++) {
+        let o = [12, 0, 4, 20, 24].indexOf(i);
+        if (o < 0) o = 5;
+        let I = {
+          i,
+          x: 500 + (i % 5) * 920 + rng() * 110 - 55,
+          y: 500 + floor(i / 5) * 850 + rng() * 100 - 50,
+          o,
+          stock: o === 5 ? [0, 0, 0, 0, 0, 0] : [2, 3, 1, 2, 0, 1],
+          queue: [],
+          b: [],
+          hit: -100,
+        };
+        let put = (t, x, y) => I.b.push(building(t, I.x + x, I.y + y));
+        put(0, 0, 0);
+        put(1, -117, -70);
+        if (o !== 5) {
+          put(1, 133, 3);
+          put(7, 40, 146);
+          put(4, 9, -123);
+          put(5, -126, 57);
+          put(6, 95, -92);
+        } else {
+          I.b[0].max = I.b[0].hp = 600;
+          if (i % 3 === 0) put(2, 114, 34);
+        }
+        G.isles.push(I);
+      }
+      resetView();
+      speed = 1;
+      lastSpeed = 1;
+      terrainCache.clear();
+      notify("Wähle «Angriff» und erobere deine erste Nachbarinsel.");
     }
-    const cube = new T.BoxGeometry(),
-      ball = new T.DodecahedronGeometry(1, 0);
-    function box(p, x, y, z, w, h, d, c) {
-      let m = mesh(p, cube, c, x, y, z);
-      m.scale.set(w, h, d);
-      return m;
+    const island = () => G.isles[focus],
+      mine = (o) => G.isles.filter((I) => I.o === o),
+      sum = (a) => a.reduce((x, y) => x + y, 0),
+      timeStr = (s) => floor(s / 60) + ":" + String(floor(s % 60)).padStart(2, "0");
+    function resetView() {
+      focus = (mine(0)[0] || G.isles[12]).i;
+      cam = { x: island().x, y: island().y, z: homeZoom() };
+      tab = "Bauen";
+      mode = null;
+      selection = null;
+      followId = null;
+      fx = [];
+      dirty = true;
     }
-    function oval(p, x, y, z, w, h, d, c) {
-      let m = mesh(p, ball, c, x, y, z);
-      m.scale.set(w, h, d);
-      return m;
+    function centerY() {
+      return cam.z < 0.4 ? H * 0.48 : H * 0.5 - (W > 860 ? 60 : 37);
     }
-    function cyl(p, x, y, z, r, h, c, t = r, n = 10) {
-      return mesh(p, new T.CylinderGeometry(t, r, h, n), c, x, y, z);
+    function homeZoom() {
+      return clamp(min((W - 320) / 700, (H - 295) / 450), 0.55, 1.8);
     }
-    function beam(p, a, b, r, c) {
-      let u = vec(...a),
-        v = vec(...b),
-        mid = u.clone().lerp(v, 0.5),
-        m = cyl(p, ...mid.toArray(), r, u.distanceTo(v), c, r, 7);
-      m.quaternion.setFromUnitVectors(vec(0, 1, 0), v.sub(u).normalize());
-      return m;
+    function notify(msg) {
+      $("note").textContent = msg;
+      clearTimeout(timer);
+      timer = setTimeout(() => ($("note").textContent = ""), 4200);
     }
-    function surface(p, c, w, h, fn) {
-      const g = new T.PlaneGeometry(1, 1, w, h),
-        pos = g.attributes.position;
-      for (let i = 0; i < pos.count; i++)
-        pos.setXYZ(i, ...fn((i % (w + 1)) / w, Math.floor(i / (w + 1)) / h));
-      g.computeVertexNormals();
-      return mesh(p, g, c);
+    function event(I, msg) {
+      if (G.events[0]?.msg === msg) return;
+      G.events.unshift({ i: I.i, msg, time: G.time });
+      G.events.length = min(5, G.events.length);
+      notify(msg);
+      dirty = true;
     }
-    // Combine fixed details into a single draw call, keeping movable parts separate.
-    function bake(root) {
-      root.updateWorldMatrix(true, true);
-      const inv = root.matrixWorld.clone().invert(),
-        xyz = [],
-        rgb = [],
-        norm = [];
-      root.traverse((m) => {
-        if (!m.isMesh) return;
-        const g = m.geometry,
-          mat = inv.clone().multiply(m.matrixWorld),
-          nm = new T.Matrix3().getNormalMatrix(mat),
-          v = vec();
-        for (
-          let i = 0;
-          i < (g.index ? g.index.count : g.attributes.position.count);
-          i++
-        ) {
-          let k = g.index ? g.index.getX(i) : i;
-          v.fromBufferAttribute(g.attributes.position, k).applyMatrix4(mat);
-          xyz.push(v.x, v.y, v.z);
-          v.fromBufferAttribute(g.attributes.normal, k).applyNormalMatrix(nm);
-          norm.push(v.x, v.y, v.z);
-          const c = m.material.color;
-          rgb.push(c.r, c.g, c.b);
+    function income(o) {
+      let a = [0, 0, 0];
+      for (let I of mine(o)) {
+        for (let b of I.b)
+          if (!b.wait && b.hp > 0) {
+            if (!b.t) {
+              a[0] += 18 * b.lv;
+              a[1] += 12 * b.lv;
+              a[2] += 6 * b.lv;
+            }
+            if (b.t >= 4 && b.t <= 6) {
+              let k = b.t - 4;
+              a[k] += [52, 42, 18][k] * b.lv * (I.i % 3 === k ? 1.5 : 1);
+            }
+          }
+      }
+      return a;
+    }
+    const afford = (o, p) => G.wallet[o].every((v, i) => v >= p[i]);
+    function spend(o, p) {
+      if (!afford(o, p)) return false;
+      G.wallet[o].forEach((v, i) => (G.wallet[o][i] -= p[i]));
+      return true;
+    }
+    function free(I, p) {
+      return dist(I, p) < 166 && I.b.every((b) => dist(b, p) > (b.t ? 59 : 76));
+    }
+    function build(I, t, p) {
+      if (!free(I, p) || !spend(I.o, specs[t])) return false;
+      I.b.push(building(t, p.x, p.y, specs[t][3]));
+      return true;
+    }
+    function price(b) {
+      return specs[b.t].slice(0, 3).map((v) => round(v * b.lv * 1.25));
+    }
+    function upgrade(I, b) {
+      if (!b.wait && b.lv < 3 && spend(I.o, price(b))) {
+        b.wait = b.duration = specs[b.t][3] * b.lv;
+        b.up = true;
+      }
+    }
+    function yard(I) {
+      return I.b.find((b) => b.t === 7 && !b.wait && b.hp > 0);
+    }
+    function enqueue(I, t) {
+      let y = yard(I);
+      if (!y || I.queue.length >= 20 || !spend(I.o, hull[t])) return false;
+      let s = hull[t][3] / (1 + 0.4 * (y.lv - 1));
+      I.queue.push({ t, wait: s, duration: s });
+      return true;
+    }
+    function nearest(list, p) {
+      let best,
+        d = Infinity;
+      for (let a of list) {
+        let n = dist(a, p);
+        if (n < d) {
+          d = n;
+          best = a;
+        }
+      }
+      return best;
+    }
+    function move(u, p, d) {
+      let a = angle(u, p);
+      u.a = a;
+      Object.assign(u, point(u, a, min(d, dist(u, p))));
+    }
+    // Die Fahrrinne verläuft zwischen den Inselreihen. Direkte Fahrt bei freier Sicht.
+    function path(A, B) {
+      let dx = B.x - A.x,
+        dy = B.y - A.y;
+      let clear = G.isles.every(
+        (I) =>
+          I === A ||
+          I === B ||
+          dist(
+            I,
+            point(A, angle(A, B), clamp(((I.x - A.x) * dx + (I.y - A.y) * dy) / dist(A, B), 0, dist(A, B))),
+          ) > 315,
+      );
+      if (clear) return [B.i];
+      let mx = A.x + (dx >= 0 ? 450 : -450),
+        my = B.y + (dy >= 0 ? -420 : 420);
+      return [{ x: mx, y: A.y }, { x: mx, y: my }, { x: B.x, y: my }, B.i];
+    }
+    function launch(A, B, nums) {
+      if (A === B || !sum(nums) || nums.some((n, i) => n > A.stock[i])) return;
+      let route = path(A, B),
+        p = route.length === 1 ? B : route[0],
+        a = angle(A, p),
+        units = [];
+      nums.forEach((n, t) => {
+        A.stock[t] -= n;
+        for (let j = 0; j < n; j++) {
+          let k = units.length,
+            pos = point(A, a + ((k % 7) - 3) * 0.225, 265 + (floor(k / 7) % 3) * 47);
+          units.push({
+            ...pos,
+            t,
+            a,
+            owner: A.o,
+            hp: hull[t][4],
+            max: hull[t][4],
+            cd: rng() * 2,
+            slow: 0,
+            k,
+          });
         }
       });
-      root.clear();
-      const g = new T.BufferGeometry();
-      for (let [key, arr] of [
-        ["position", xyz],
-        ["normal", norm],
-        ["color", rgb],
-      ])
-        g.setAttribute(key, new T.Float32BufferAttribute(arr, 3));
-      const m = new T.Mesh(
-        g,
-        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
-      );
-      m.castShadow = m.receiveShadow = true;
-      root.add(m);
+      let f = { id: G.id++, o: A.o, from: A.i, to: B.i, route, units, land: [], stage: 0 };
+      G.fleets.push(f);
+      if (!A.o) event(B, "Flotte unterwegs nach " + names[B.i]);
+      else if (!B.o) event(B, "Angriff auf " + names[B.i] + "!");
+      dirty = true;
+      return f;
     }
-    const wood = 0x8b4824,
-      dark = 0x442532,
-      gold = 0xf8ac36,
-      cream = 0xffe3a0,
-      black = 0x202134,
-      red = 0xbe2023,
-      stone = 0xcfb28f;
-    function radius(a) {
-      return (
-        38.7 +
-        3.3 * (1 - cos(a)) * sin(4 * a) +
-        1.15 * sin(3 * a) +
-        0.75 * sin(5 * a) +
-        0.4 * sin(8 * a) +
-        0.22 * sin(14 * a)
-      );
-    }
-    function coast(x, z) {
-      return hypot(x + 33, z) - radius(atan2(z, x + 33));
-    }
-    function ground(x, z) {
-      let d = coast(x, z);
-      return (
-        min(0.66, 0.12 - d * 0.44) +
-        max(0, 1 - hypot(x + 28, z + 5) / 4) ** 2 * 2 +
-        max(0, 1 - hypot(x + 49, z + 29) / 9) ** 2 * 5 +
-        max(0, 1 - hypot(x + 38, z - 30) / 6) ** 2 * 3
-      );
-    }
-    const terrain = surface(scene, 0xffffff, 300, 300, (u, v) => {
-      let x = u * 100 - 83,
-        z = v * 100 - 50;
-      return [x, ground(x, z), z];
-    });
-    const streets = [
-      [0, 0, 3, 0],
-      [0, -3, 0, 8],
-      [-2, -2.5, 0, 0],
-      [-20, -2.5, -2, -2.5],
-      [-20, -23, -20, 23],
-      [-45, -23, -20, -23],
-      [-58, -12, -20, -12],
-      [-45, -23, -45, 23],
-      [-58, 8, 0, 8],
-      [-45, 23, -20, 23],
-      [-58, -12, -58, 8],
-      [-45, 8, -45, 23],
-      [-20, -2.5, -30, -2.5],
-      [-30, -2.5, -30, 8],
-      [-20, 23, -11, 23],
-      [-11, 23, -11, 18],
-      [-15, 8, -15, 18],
-      [-15, 18, -11, 18],
-      [-55, 8, -55, 15],
-      [-55, 15, -45, 15],
-    ];
-    function road(x, z) {
-      let d = Infinity;
-      for (const [a, b, c, e] of streets) {
-        const u = c - a,
-          v = e - b,
-          k = min(1, max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v)));
-        d = min(d, (x - a - k * u) ** 2 + (z - b - k * v) ** 2);
-      }
-      return Math.sqrt(d);
-    }
-    const colors = [],
-      C = (s) => new T.Color(s),
-      clamp = (a, l = 0, h = 1) => min(h, max(l, a));
-    let pos = terrain.geometry.attributes.position;
-    for (let i = 0; i < pos.count; i++) {
-      let x = pos.getX(i),
-        z = pos.getZ(i),
-        d = coast(x, z);
-      let path = road(x, z);
-      let c = C(0x78ac34).lerp(
-        C(0xb5c84e),
-        0.45 + 0.22 * cos(x * 1.7 + z) + 0.26 * sin(z * 2.4),
-      );
-      c.lerp(C(0xf1c176), clamp((1.55 - path) * 2 + rnd() * 0.35));
-      c.lerp(C(0xffdb8d), clamp(d + 3 + 0.3 * sin(x * 4) + rnd() * 0.36));
-      colors.push(...c.multiplyScalar(0.85 + 0.11 * rnd()).toArray());
-    }
-    terrain.geometry.setAttribute(
-      "color",
-      new T.Float32BufferAttribute(colors, 3),
-    );
-    terrain.material = new T.MeshLambertMaterial({
-      vertexColors: true,
-      side: T.DoubleSide,
-    });
-    terrain.castShadow = false;
-    const clock = { value: 0 };
-    const ocean = mesh(scene, new T.PlaneGeometry(360, 360), 0x007799);
-    ocean.rotation.x = -PI / 2;
-    ocean.castShadow = false;
-    ocean.material = new T.ShaderMaterial({
-      uniforms: { time: clock },
-      vertexShader: `
-    varying vec2 p;
-    void main(){p=vec2(position.x,-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
-    `,
-      fragmentShader: `
-    varying vec2 p;uniform float time;
-    float hash(vec2 x){return fract(sin(dot(x,vec2(41.31,213.7)))*3498.34);}
-    float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
-    void main(){
-     vec2 q=p+vec2(33,0);float a=atan(q.y,q.x);
-     float d=length(q)-38.7-3.3*(1.-cos(a))*sin(4.*a)-1.15*sin(3.*a)-.75*sin(5.*a)-.4*sin(8.*a)-.22*sin(14.*a);
-     float t=time*.5;
-     float n=noise(p*1.7+t*.62)+.5*noise(p*4.-t);
-     float f=noise(p*vec2(1.4,6.)+vec2(-t,t))+.45*noise(p*vec2(3.,13.)-t);
-     vec3 col=mix(vec3(.15,.84,.77),vec3(.012,.43,.65),smoothstep(.5,6.,d+n));
-     col=mix(col,vec3(.025,.19,.42),smoothstep(4.,19.,d+3.*noise(p*.28)));
-     float shoal=noise(p*.73+noise(p*.44));
-     col+=vec3(.018,.13,.087)*(shoal-.42)*2.*(1.-smoothstep(2.,8.,d));
-     float streak=sin(8.*d+2.*n+3.*t);
-     col+=vec3(.12,.13,.115)*smoothstep(.82,1.,streak)*smoothstep(.52,.93,n)*(1.-smoothstep(.9,3.,d));
-     col+=.09*(f-.7)+.045*(n-.8)+.48*smoothstep(1.16,1.36,f);
-     float edge=d-.5+.36*(n-.7)+.14*sin(t*3.+a*23.);
-     col=mix(col,vec3(.89,1.,.96),.89*(1.-smoothstep(.01,.36,edge))+.52*(1.-smoothstep(.01,.1,abs(edge-.78-.22*sin(t*3.))))*smoothstep(.55,1.,n));
-     gl_FragColor=vec4(col,1.);
-    }`,
-    });
-    // Collision volumes use the same transforms as the scenery.
-    const rocks = [],
-      circles = [];
-    function rock(x, z, r, h, d, color) {
-      if (coast(x, z) > -3.6 - r && r > 0.49) return;
-      // Include the full stone footprint plus a clear shoulder on both sides.
-      if (road(x, z) < 2.28 + 1.7 * max(r, d)) return;
-      if (hypot(x + 5, z - 12) < 3 || hypot(x + 16, z - 13) < 3) return;
-      if (max(r, d) > 0.49) rocks.push([x, z, r, d]);
-      oval(world, x, ground(x, z), z, r, h, d, color);
-    }
-    const blocks = [],
-      flags = [],
-      leaves = [];
-    function flag(parent, x, y, z, size) {
-      let f = surface(parent, red, 10, 2, (u, v) => [
-        u * size,
-        -v * size * 0.55,
-        0,
-      ]);
-      f.position.set(x, y, z);
-      flags.push(f);
-    }
-    function barrel(p, x, y, z) {
-      p.updateWorldMatrix(true, false);
-      const v = p.localToWorld(vec(x, y, z));
-      circles.push([v.x, v.z, 0.41, 0.41]);
-      cyl(p, x, y + 0.39, z, 0.39, 0.78, wood);
-      for (let h of [0.13, 0.65]) cyl(p, x, y + h, z, 0.407, 0.075, black);
-    }
-    function house(x, z, angle, wall, roof) {
-      const p = group(world, x, 0.66, z);
-      p.rotation.y = angle;
-      blocks.push([x, z, 2.5, 2.25, angle]);
-      box(p, 0, 0.22, 0, 5, 0.44, 4.5, stone);
-      box(p, 0, 1.6, 0, 4.7, 2.65, 4.15, wall);
-      for (let a of [-1, 1]) {
-        for (let b of [-1, 1])
-          box(p, a * 2.31, 1.58, b * 2.06, 0.18, 2.72, 0.19, wood);
-        for (let i = 0; i < 12; i++)
-          box(
-            p,
-            a * 1.54,
-            2.98 + i * 0.113,
-            0,
-            3.1 - i * 0.25,
-            0.125,
-            4.15 - i * 0.33,
-            wall,
-          );
-        let r = group(p, 0, 2.88, a * 2.46);
-        r.rotation.x = a * 0.49;
-        for (let i = 0; i < 9; i++) {
-          let dz = -a * (i + 0.5) * 0.32;
-          box(r, 0, 0.03 * i, dz, 5.65, 0.13, 0.4, roof);
-          for (let j = 0; j < 17; j++)
-            box(
-              r,
-              (j - 8) * 0.33,
-              0.03 * i + 0.066,
-              dz,
-              0.304,
-              0.064,
-              0.34,
-              new T.Color(roof).multiplyScalar(0.73 + 0.46 * rnd()).getHex(),
-            );
+    function ai(o) {
+      let own = mine(o);
+      if (!own.length) return;
+      let A = pick(own),
+        Y = yard(A),
+        power = sum(A.stock);
+      if (!Y && !A.b.some((b) => b.t === 7)) build(A, 7, point(A, PI / 2, 145));
+      let t = pick([1, 2, 3, 4, 5, 6]);
+      if (A.b.length < 10 && G.wallet[o][0] > 240) {
+        for (let j = 0; j < 16; j++) {
+          let p = point(A, rng() * TAU, 95 + rng() * 68);
+          if (free(A, p)) {
+            build(A, t, p);
+            break;
+          }
         }
-        for (let j of [-1, 1])
-          box(r, j * 2.8, 0.08, -a * 1.44, 0.14, 0.19, 3, wood);
-        box(p, 0, 2.77, a * 2.15, 4.9, 0.2, 0.18, wood);
-        for (let s of [-1, 1]) {
-          box(p, s * 1.54, 1.68, a * 2.1, 1.08, 1.2, 0.12, wood);
-          box(p, s * 1.54, 1.68, a * 2.18, 0.83, 0.94, 0.06, 0x245163);
-          box(p, s * 1.54, 1.68, a * 2.23, 0.09, 1, 0.06, cream);
-          box(p, s * 1.54, 1.68, a * 2.23, 0.88, 0.09, 0.06, cream);
-          box(p, s * 1.54, 1.07, a * 2.24, 1.24, 0.14, 0.36, wood);
+      } else if (G.wallet[o][0] > 380) upgrade(A, pick(A.b));
+      if (Y && A.queue.length < 3 && power < 16) enqueue(A, A.stock[3] < 2 ? 3 : pick([0, 1, 1, 2, 5]));
+      let ready = own.filter((I) => sum(I.stock) >= 7 && I.stock[3] > 0);
+      if (ready.length && G.time >= G.next[o]) {
+        A = pick(ready);
+        let candidates = G.isles.filter(
+          (I) => I.o !== o && !G.fleets.some((f) => f.o === o && f.to === I.i) && (I.o || G.time > 210),
+        );
+        let B = nearest(candidates, A);
+        if (B) {
+          launch(A, B, A.stock.slice());
+          G.next[o] = G.time + (95 + rng() * 80) / G.level;
         }
       }
-      box(p, 0, 1.25, 2.14, 1.12, 2.19, 0.19, dark);
-      for (let i = -2; i <= 2; i++)
-        box(p, i * 0.18, 1.27, 2.26, 0.16, 1.96, 0.07, wood);
-      oval(p, 0.32, 1.2, 2.35, 0.08, 0.08, 0.08, gold);
-      box(p, 0, 0.16, 2.47, 1.65, 0.32, 0.76, stone);
-      box(p, 1.67, 4, -0.68, 0.76, 1.65, 0.8, stone);
-      box(p, 1.67, 4.8, -0.68, 0.94, 0.24, 0.98, dark);
-      barrel(p, -2.48, 0, 2.45);
     }
-    const homes = [
-      [-6, -7.5],
-      [-13, 2.85],
-      [-13, -7.55],
-      [-14, -16],
-      [-26, -7.55],
-      [-37, -7.5],
-      [-38, -17.5],
-      [-24.7, -18],
-      [-51, -17.5],
-      [-51, -6],
-      [-51, 3],
-      [-39, 12.6],
-      [-39, 18],
-      [-32.8, 18],
-      [-10, 12.8],
-      [-33, -28],
-      [-39, -28],
-      [-26, -28],
-      [-51, 20.6],
-    ];
-    homes.forEach(([x, z], i) =>
-      house(
-        x,
-        z,
-        0,
-        [0xffdb91, 0xffe5b1, 0xf9ad56, 0xf7d1a1][i % 4],
-        [0xd54c21, 0xb6311c, 0x238085, 0xd67232, 0x4270a7][i % 5],
-      ),
-    );
-    const fort = group(world, 0.25, 0.66, -8);
-    blocks.push([0.25, -8, 3.2, 2.5]);
-    box(fort, 0, 1.05, 0, 5.7, 2.1, 4.3, stone);
-    box(fort, 0, 1.06, 2.16, 1.35, 2.13, 0.1, wood);
-    for (let i of [-1, 1]) {
-      for (let j of [-1, 1]) {
-        cyl(fort, i * 2.62, 1.39, j * 1.92, 0.76, 2.78, stone, 0.63);
-        cyl(fort, i * 2.62, 2.7, j * 1.92, 0.8, 0.32, cream);
-        cyl(fort, i * 2.62, 3.18, j * 1.92, 0.76, 0.68, 0xc44b26, 0.05);
+    function burst(p, size = 1, col = "#ffab48") {
+      fx.push({ x: p.x, y: p.y, size, col, life: 0.65 });
+    }
+    function hurt(u, d) {
+      if (u.hp <= 0) return;
+      u.hp -= d;
+      if (u.hp <= 0) {
+        burst(u, 2);
+        if (u.k !== undefined) fx.push({ ...u, sinking: true, life: 2.5 });
       }
-      for (let j = -3; j <= 3; j++)
-        box(fort, j * 0.63, 2.32, i * 2, 0.42, 0.54, 0.4, cream);
-      for (let j = -2; j <= 2; j++)
-        box(fort, i * 2.67, 2.32, j * 0.6, 0.4, 0.54, 0.39, cream);
     }
-    for (let z of [-9, -7.5]) {
-      box(fort, 1.68, 2.31, z + 8, 0.85, 0.45, 0.69, wood);
-      beam(fort, [1.2, 2.68, z + 8], [3.08, 2.87, z + 8], 0.23, black);
+    function shot(p, q, d, t, i, offense) {
+      let s = dist(p, q) / 245 + 0.08;
+      G.shots.push({ x: p.x, y: p.y, X: q.x, Y: q.y, d, t, wait: s, duration: s, o: p.owner, i, offense });
     }
-    cyl(fort, -0.75, 3.43, 0, 0.07, 3.8, wood);
-    flag(scene, -0.5, 5.97, -8, 1.7);
-    for (let i = 0; i < 8; i++) {
-      let c = i % 2 ? cream : 0xca2723;
-      box(world, -7.7 + i * 0.45, 2.66, 0.65, 0.46, 0.12, 1.95, c).rotation.x =
-        0.22;
-      box(world, -7.7 + i * 0.45, 2.35, 1.58, 0.46, 0.32, 0.1, c);
+    function targets(I) {
+      return G.fleets
+        .filter((f) => f.to === I.i && f.o !== I.o)
+        .flatMap((f) => [...f.units, ...f.land])
+        .filter((u) => u.hp > 0 && dist(u, I) < 590);
     }
-    for (let x of [-7.7, -4.55]) cyl(world, x, 1.6, 1.37, 0.065, 2.2, wood);
-    box(world, -6.15, 1.07, 1.23, 3.5, 0.83, 0.87, wood);
-    for (let i = 0; i < 25; i++)
-      oval(
-        world,
-        -7.6 + 3 * rnd(),
-        1.54,
-        1 + 0.45 * rnd(),
-        0.15,
-        0.16,
-        0.15,
-        i % 2 ? gold : red,
-      );
-    blocks.push([-6, 0.9, 2.1, 1.25]);
-    // Quay
-    for (let i = 0; i < 20; i++)
-      box(
-        world,
-        3.6 + i * 0.39,
-        0.561,
-        0,
-        0.376,
-        0.23,
-        2.47,
-        i % 3 ? 0xbb743f : 0xd38c4c,
-      );
-    for (let x of [5, 7.8, 11])
-      for (let s of [-1, 1]) {
-        cyl(world, x, 0.53, s * 1.17, 0.16, 1.35, wood);
-        cyl(world, x, 1.09, s * 1.17, 0.18, 0.12, cream);
+    function conquer(I, f) {
+      let old = I.o;
+      I.guardians = [];
+      I.mustered = false;
+      I.o = f.o;
+      I.stock.fill(0);
+      I.queue = [];
+      I.b = I.b.filter((b) => !b.t || (b.hp > 0 && !b.wait));
+      let b = I.b[0];
+      b.hp = b.max = 780;
+      b.lv = 1;
+      b.up = false;
+      b.wait = 0;
+      b.cd = 2;
+      if (I.i === focus) {
+        selection = null;
+        mode = null;
+        tab = I.o ? "Info" : "Bauen";
       }
-    barrel(world, 6.3, 0.66, -0.87);
-    const forest = [];
-    function palm(x, z, s) {
-      if (
-        road(x, z) < 2.6 ||
-        blocks.some(
-          ([u, v, w, h]) => abs(x - u) < w + 0.65 && abs(z - v) < h + 0.65,
-        )
-      )
+      if (!old || !I.o) event(I, names[I.i] + (I.o ? " verloren!" : " erobert!"));
+      if (f.o !== 5) G.wallet[f.o][0] += 130;
+      dirty = true;
+    }
+    function waypoint(f, u) {
+      let d = f.route[0];
+      return { x: d.x + ((u.k % 4) - 1.5) * 42, y: d.y + ((floor(u.k / 4) % 4) - 1.5) * 43 };
+    }
+    // Nach dem Auslaufen steuert sich die Flotte selbst.
+    function fight(f, dt) {
+      let I = G.isles[f.to],
+        fort = I.b[0],
+        friends = I.o === f.o;
+      if (f.stage && !friends) f.combat = (f.combat || 0) + dt;
+      let retreat =
+        !friends &&
+        !f.land.length &&
+        ((!f.units.some((u) => u.t === 3) && (fort.hp <= 0 || !f.units.some((u) => u.t < 3 || u.t === 4))) ||
+          f.combat > 165);
+      if (retreat && !f.o) event(I, "Rückzug vor " + names[I.i]);
+      if (retreat) {
+        let base = nearest(mine(f.o), I);
+        if (base) {
+          f.route = path(I, base);
+          f.to = base.i;
+          f.from = I.i;
+          f.stage = 0;
+          f.combat = 0;
+          f.approach = null;
+          return;
+        }
+        f.units = [];
         return;
-      let y = ground(x, z),
-        a = rnd() * tau,
-        bx = cos(a) * s * 0.66,
-        bz = sin(a) * s * 0.66;
-      if (x === 3 && z === 6) {
-        bx = 0.77;
-        bz = -0.85;
       }
-      const trunk = group(scene, 0, 0, 0);
-      for (let i = 0; i < 9; i++) {
-        let t = i / 9,
-          k = (i + 1) / 9;
-        beam(
-          trunk,
-          [x + t * t * bx, y + t * 3.5 * s, z + t * t * bz],
-          [x + k * k * bx, y + k * 3.5 * s, z + k * k * bz],
-          s * (0.21 - 0.085 * t),
-          i % 2 ? 0x935028 : 0xb5773b,
-        );
-      }
-      let crown = group(scene, x + bx, y + 3.5 * s, z + bz);
-      leaves.push(crown);
-      for (let i = 0; i < 10; i++) {
-        const len = (1.8 + rnd() * 0.8) * s,
-          tilt = i % 2 ? 0.13 : 0.83;
-        let leaf = surface(
-          crown,
-          [0x287031, 0x7ab421, 0x499321, 0x368638][i % 4],
-          10,
-          2,
-          (u, v) => [
-            len * u,
-            s * (sin(u * PI) * 0.69 - u * tilt - abs(v - 0.5) * 0.35),
-            s *
-              (v - 0.5) *
-              sin(u * PI) *
-              1.07 *
-              (Math.round(10 * u) % 2 ? 0.72 : 1.13),
-          ],
-        );
-        leaf.rotation.y = i * 2.4 + a;
-      }
-      for (let i = -1; i < 2; i++)
-        oval(crown, i * 0.21, -0.21, 0.1, 0.19, 0.26, 0.18, 0x71441f);
-      bake(trunk);
-      bake(crown);
-      const stump = cyl(scene, x, y + 0.11, z, 0.252, 0.23, wood, 0.23);
-      stump.visible = false;
-      forest.push({ x, z, trunk, crown, stump, until: 0, taken: null });
-      crown.children[0].material.transparent = true;
-      circles.push([x, z, 0.28, 0.28]);
-    }
-    for (let [x, z] of [
-      [-10, -1],
-      [-8, -7],
-      [-4, -8],
-      [3, 6],
-      [-0.35, 11],
-      [-4.6, 9.3],
-      [-11, 1],
-      [-16, 0],
-      [-21, 3],
-      [-16, -9],
-      [-9, -11],
-      [-10, 11],
-      [-14, 10],
-      [-19, 8],
-      [-20, -6],
-      [-14, -3],
-      [-22, -2],
-      [-8, 9],
-      [3.7, -3.4],
-    ])
-      palm(x, z, 0.78 + rnd() * 0.48);
-    for (let i = 0; i < 2400; i++) {
-      let a = rnd() * tau,
-        r = radius(a) * Math.sqrt(rnd()),
-        x = -33 + cos(a) * r,
-        z = sin(a) * r,
-        y = ground(x, z);
-      if (
-        road(x, z) < 2.22 ||
-        abs(x) < 2.1 ||
-        (x > -5 && z > 1 && z < 9) ||
-        (x < -16 && z > 9 && z < 19 && x > -32) ||
-        abs(z) < 1.9 ||
-        blocks.some(([u, v, w, h]) => w > 1 && abs(x - u) < w && abs(z - v) < h)
-      )
-        continue;
-      let s = rnd() * 0.21 + 0.07;
-      if (coast(x, z) > -2.45) {
-        if (s > 0.205) rock(x, z, s, s * 0.46, s * 0.7, 0xd19e72);
-      } else if (
-        x < -12 &&
-        rnd() < 0.115 &&
-        abs(x + 26 + 2 * sin(z * 0.41)) > 2 &&
-        abs(z + 6.5 + 1.6 * sin(x * 0.28)) > 1.9 &&
-        hypot(x + 30, z + 16) > 3
-      )
-        rock(x, z, s * 5, s * 6, s * 5, 0x8c876d);
-      else {
-        for (let j = -1; j <= 1; j++)
-          oval(
-            world,
-            x + j * s * 0.54,
-            y + s * 0.35,
-            z,
-            s * 0.48,
-            s,
-            s * 0.7,
-            j ? 0x479125 : 0x75b128,
-          ).rotation.z = -j * 0.72;
-        if (i % 5 === 0)
-          oval(
-            world,
-            x,
-            y + s * 1.25,
-            z,
-            0.115,
-            0.11,
-            0.11,
-            i % 2 ? 0xff5062 : gold,
+      for (let u of f.units) {
+        let h = hull[u.t],
+          v = h[5] * dt * (u.slow > G.time ? 0.45 : 1),
+          r = dist(u, I);
+        u.cd -= dt;
+        if (f.route.length > 1) {
+          let dest = waypoint(f, u);
+          if (dist(u, dest) > 8) move(u, dest, v);
+          continue;
+        }
+        if (friends) {
+          if (r < 285) {
+            I.stock[u.t]++;
+            u.hp = 0;
+          } else move(u, I, v);
+          continue;
+        }
+        if (r > 490) {
+          let a = angle(u, I);
+          move(u, point(I, a + PI / 2, ((u.k % 7) - 3) * 37), v);
+          continue;
+        }
+        v *= 0.69;
+        f.stage = 1;
+        let dir = angle(I, G.isles[f.from]);
+        if (f.approach == null) f.approach = angle(I, u);
+        dir = f.approach + ((u.k % 8) - 3.5) * 0.255;
+        let coast = point(I, dir, 247 + (floor(u.k / 8) % 3) * 29);
+        if (u.t === 3 || u.t === 4) {
+          if (dist(u, coast) > 5) move(u, coast, v);
+          else if (u.t === 3) {
+            for (let j = 0; j < 8; j++)
+              f.land.push({
+                ...point(I, dir + (j - 4) * 0.061, 195 - (j % 2) * 12),
+                hp: 60,
+                max: 60,
+                cd: 0,
+                slow: 0,
+                foot: true,
+              });
+            u.hp = 0;
+            burst(u, 0.7, "#fff");
+          } else {
+            for (let b of I.b) if (dist(b, u) < 195) hurt(b, 190);
+            burst(u, 3);
+            u.hp = 0;
+          }
+          continue;
+        }
+        if (u.t === 5) {
+          let q = nearest(
+            f.units.filter((x) => x !== u && x.hp > 0 && x.hp < x.max),
+            u,
           );
+          if (q && dist(q, u) < 175 && u.cd <= 0) {
+            q.hp = min(q.max, q.hp + 14);
+            u.cd = 2.5;
+            burst(q, 0.65, "#6aff9e");
+          }
+          if (dist(u, coast) > 75) move(u, coast, v);
+          continue;
+        }
+        let q = nearest(
+          I.b.filter((b) => b.hp > 0 && b.t < 4),
+          u,
+        );
+        if (q && dist(u, q) <= h[6] + 112 && u.cd <= 0) {
+          u.owner = f.o;
+          shot(u, q, h[7], 0, I.i, true);
+          u.cd = h[8] * 1.55;
+        }
+        if (q && dist(u, q) > h[6] + 112 && dist(u, coast) < 12) u.k %= 8;
+        if (dist(u, coast) > 6) move(u, coast, v);
       }
-    }
-    // Small architectural details and planted borders.
-    for (let i = 0; i < 9; i++) {
-      box(fort, (i - 4) * 0.14, 1.01, 2.23, 0.125, 1.96, 0.11, 0x82422a);
-    }
-    for (let y of [0.39, 1.54]) box(fort, 0, y, 2.31, 1.34, 0.09, 0.09, black);
-    box(fort, -1.03, 2.77, 0.49, 1.85, 1.33, 1.6, cream);
-    for (let s of [-1, 1])
-      box(
-        fort,
-        -1.03,
-        3.71,
-        0.49 + s * 0.49,
-        2.21,
-        0.17,
-        1.23,
-        0xb33e1c,
-      ).rotation.x = s * 0.5;
-    for (let i = 0; i < 25; i++) {
-      let x = -3.13 + 0.18 * rnd(),
-        z = 2.7 + rnd() * 3;
-      oval(world, x, 0.87, z, 0.32, 0.38, 0.33, 0x539028);
-      oval(
-        world,
-        x + 0.22,
-        1.08,
-        z,
-        0.104,
-        0.12,
-        0.117,
-        i % 2 ? 0xf83750 : 0xffae21,
-      );
-    }
-    for (let x of [5, 7.8])
-      for (let s of [-1, 1]) {
-        for (let i = 0; i < 6; i++) {
-          let point = (t) => [x + t * 2.8, 1.09 - 0.21 * sin(t * PI), s * 1.17];
-          beam(world, point(i / 6), point((i + 1) / 6), 0.024, 0x84522c);
+      if (f.route.length > 1 && f.units.every((u) => dist(u, waypoint(f, u)) <= 9)) f.route.shift();
+      if (!friends && f.land.length) {
+        if (!I.guardians) I.guardians = [];
+        if (!I.mustered) {
+          I.mustered = true;
+          for (let j = 0; j < 3 + fort.lv; j++)
+            I.guardians.push({ ...point(I, j * 1.55, 47), foot: true, hp: 64, max: 64, cd: 0 });
+        }
+        for (let g of I.guardians) {
+          let q = nearest(
+            f.land.filter((v) => v.hp > 0),
+            g,
+          );
+          if (!q) break;
+          if (dist(g, q) > 17) move(g, q, dt * 7);
+          else if (g.cd <= 0) {
+            hurt(q, 12);
+            g.cd = 1.8;
+            burst(q, 0.35);
+          }
         }
       }
-    for (let i = 0; i < 70; i++) {
-      let a = rnd() * tau;
-      if (abs(a) < 0.45 || a > tau - 0.45) continue;
-      let r = radius(a) - 0.61,
-        x = -33 + cos(a) * r,
-        z = sin(a) * r,
-        k = 0.09 + rnd() * 0.38;
-      rock(x, z, k, k * 0.64, k * 0.86, i % 2 ? 0x977865 : 0xb89a7b);
-    }
-    // The lighthouse, mill and old arches mark three routes from the port.
-    const tower = group(world, -30, 0.66, -16);
-    circles.push([-30, -16, 1.85, 1.85]);
-    cyl(tower, 0, 0.35, 0, 1.85, 0.7, stone);
-    for (let i = 0; i < 5; i++)
-      cyl(
-        tower,
-        0,
-        1.32 + i * 1.26,
-        0,
-        1.54 - i * 0.14,
-        1.26,
-        i % 2 ? red : cream,
-        1.4 - i * 0.14,
-        16,
-      );
-    cyl(tower, 0, 7, 0, 1.4, 0.31, dark);
-    cyl(tower, 0, 7.84, 0, 0.88, 1.48, 0xffc044);
-    for (let a = 0; a < tau; a += PI / 4)
-      cyl(tower, 0.89 * cos(a), 7.8, 0.89 * sin(a), 0.063, 1.5, black);
-    cyl(tower, 0, 8.88, 0, 1.28, 0.91, red, 0.07);
-    box(tower, 0, 1, 1.47, 0.88, 1.9, 0.14, wood);
-    const beacon = group(scene, -30, 8.48, -16);
-    oval(beacon, 0, 0, 0.91, 0.36, 0.43, 0.32, 0xfff5a1).material =
-      new T.MeshBasicMaterial({ color: 0xfffcd4 });
-    const mill = group(world, -24.24, 0.66, 14),
-      blades = group(scene, -24.24, 4.64, 15.97);
-    cyl(mill, 0, 2, 0, 2, 4, cream, 1.44, 12);
-    cyl(mill, 0, 4.92, 0, 1.93, 2, 0xac3723, 0.12, 12);
-    circles.push([-24.24, 14, 2, 2]);
-    box(mill, 0, 1, 1.84, 0.97, 1.96, 0.29, wood);
-    for (let i = 0; i < 4; i++) {
-      const vane = group(blades, 0, 0, 0);
-      vane.rotation.z = (i * PI) / 2;
-      box(vane, 0, 1.74, 0, 0.14, 3.6, 0.16, wood);
-      for (let j = 0; j < 8; j++)
-        box(vane, 0.37, 1 + j * 0.33, 0, 0.67, 0.305, 0.075, 0xffe6a7);
-    }
-    oval(blades, 0, 0, 0.16, 0.37, 0.37, 0.31, wood);
-    bake(blades);
-    for (let i = 0; i < 6; i++) {
-      let x = -31 + i * 0.82;
-      box(world, x, 0.695, 14, 0.77, 0.09, 7, 0xa76936);
-      for (let j = 0; j < 18; j++) {
-        let z = 10.7 + j * 0.39;
-        oval(world, x, 0.96, z, 0.36, 0.47, 0.32, i % 2 ? 0xe9aa2d : 0xd1c034);
+      for (let u of f.land) {
+        if (u.hp <= 0) continue;
+        if (friends) {
+          u.hp = 0;
+          continue;
+        }
+        u.cd -= dt;
+        let guard = nearest(
+          (I.guardians || []).filter((g) => g.hp > 0),
+          u,
+        );
+        if (guard && dist(u, guard) < 21) {
+          if (u.cd <= 0) {
+            hurt(guard, 15);
+            u.cd = 1.4;
+            burst(guard, 0.33);
+          }
+          continue;
+        }
+        if (fort.hp <= 0 && dist(u, I) < 35) {
+          conquer(I, f);
+          friends = true;
+          break;
+        }
+        let b = nearest(
+          I.b.filter((b) => b.hp > 0 && b.t < 4 && dist(b, u) < 42),
+          u,
+        );
+        if (b) {
+          if (u.cd <= 0) {
+            hurt(b, 10);
+            burst(b, 0.38);
+            u.cd = 2.3;
+          }
+        } else move(u, I, dt * (u.slow > G.time ? 2.5 : 5));
       }
     }
-    blocks.push([-28.96, 14, 2.48, 3.5]);
-    for (let i = 0; i < 5; i++) {
-      let x = -40 + i * 1.6,
-        z = -1.4;
-      blocks.push([x, z, 0.68, 0.72]);
-      for (let j = 0; j < (i === 3 ? 2 : 6); j++)
-        box(
-          world,
-          x,
-          0.9 + 0.52 * j,
-          z,
-          1.49,
-          0.5,
-          1.38,
-          j % 2 ? 0xb39879 : 0xc9b598,
-        );
-    }
-    for (let x of [-40, -34]) {
-      blocks.push([x, 3, 0.72, 0.72]);
-      cyl(world, x, 2.2, 3, 0.76, 3.1, stone, 0.58, 8);
-      box(world, x, 3.81, 3, 1.56, 0.32, 1.52, cream);
-    }
-    for (let [x, z] of [
-      [-30, 7],
-      [-32, 8],
-      [-21, -14],
-      [-20, -16],
-      [-15, -18],
-      [-10, -16],
-      [-28, -12],
-      [-35, -9],
-      [-38, -7],
-      [-39, 6],
-      [-17, 15],
-      [-18, 18],
-      [-13, 17],
-      [-10, 16],
-      [-33, 14],
 
-      [-23, -11],
-      [-34, -5],
-      [-24, -5],
-    ])
-      palm(x, z, 0.88 + 0.5 * rnd());
-    for (let [x, z, r] of [
-      [-3.2, -9.4, 1.2],
-      [-3.3, -7, 1.1],
-      [3.5, -4, 0.74],
-      [-3.5, 8.8, 1.1],
-      [-33, -15, 1.6],
-      [-32, -17, 1.26],
-      [-29, -19, 0.9],
-      [-41, 1, 0.9],
-      [-21, 6, 1.65],
-      [-19, 6, 1.2],
-    ]) {
-      rock(x, z, r, r * 1.18, r, 0x897b70);
-      rock(x + 0.82 * r, z + 0.52 * r, r * 0.64, r * 0.58, r * 0.7, 0xad9a83);
+    // Fester Zeitschritt für alle Inseln unabhängig von Kamera und Bildrate.
+    function tick(dt) {
+      if (G.end) return;
+      let old = floor(G.time);
+      G.time += dt;
+      if (old !== floor(G.time))
+        for (let o = 0; o < 5; o++) {
+          let a = income(o);
+          G.wallet[o].forEach((v, i) => (G.wallet[o][i] += (a[i] * (o ? G.level : 1)) / 60));
+          if (o && old % 9 === o) ai(o);
+        }
+      for (let s of G.shots) {
+        s.wait -= dt;
+        if (s.wait > 0) continue;
+        let I = G.isles[s.i];
+        if (!I) continue;
+        let pool = s.offense ? (s.o === I.o ? [] : I.b) : I.o === s.o ? targets(I) : [];
+        let q = { x: s.X, y: s.Y };
+        burst(q, s.t === 2 ? 1.5 : 0.65);
+        for (let u of pool)
+          if (dist(u, q) < (s.t === 2 ? 60 : 30)) {
+            hurt(u, s.d);
+            if (s.t === 3) u.slow = G.time + 4;
+          }
+      }
+      G.shots = G.shots.filter((s) => s.wait > 0);
+      for (let f of G.fleets) {
+        f.units = f.units.filter((u) => u.hp > 0);
+        f.land = f.land.filter((u) => u.hp > 0);
+        if (f.land.length + f.units.length) fight(f, dt);
+        if (!f.units.length && !f.land.length && !f.o && G.isles[f.to].o !== 0)
+          event(G.isles[f.to], "Flotte vor " + names[f.to] + " verloren");
+      }
+      G.fleets = G.fleets.filter((f) => f.units.length + f.land.length);
+      for (let I of G.isles) {
+        let enemies = targets(I);
+        if (I.guardians?.length) I.guardians = I.guardians.filter((g) => g.hp > 0);
+        if (I.mustered && G.time - I.hit > 15) {
+          I.mustered = false;
+          I.guardians = [];
+        }
+        for (let g of I.guardians || []) g.cd -= dt;
+        if (enemies.length) {
+          I.hit = G.time;
+          I.guard = (I.guard || 0) - dt;
+          let strength = I.stock[0] + 2 * I.stock[1] + 3 * I.stock[2];
+          if (strength && I.guard <= 0) {
+            let q = nearest(enemies, I);
+            if (dist(I, q) < 390) {
+              let gun = point(I, angle(I, q), 263);
+              gun.owner = I.o;
+              shot(gun, q, min(26, 5 + strength), 0, I.i, false);
+              I.guard = 4;
+            }
+          }
+        }
+        for (let b of I.b) {
+          if (b.wait > 0) {
+            b.wait = max(0, b.wait - dt);
+            if (!b.wait && b.up) {
+              b.lv++;
+              b.max = round(b.max * 1.55);
+              b.hp = b.max;
+              b.up = false;
+            }
+            continue;
+          }
+          if (G.time - I.hit > 18) b.hp = min(b.max, b.hp + dt * 4);
+          if (b.hp <= 0 || b.t > 3) continue;
+          b.cd -= dt;
+          if (b.cd > 0 || !enemies.length) continue;
+          let h = specs[b.t],
+            q = nearest(enemies, b);
+          if (q && dist(q, b) <= h[5] + 15 * b.lv) {
+            b.owner = I.o;
+            shot(b, q, h[6] * (1 + 0.52 * (b.lv - 1)), b.t, I.i, false);
+            b.cd = h[7] * 1.4;
+            b.a = angle(b, q);
+          }
+        }
+        I.b = I.b.filter((b) => !b.t || b.hp > 0);
+        if (I.queue.length && yard(I)) {
+          let q = I.queue[0];
+          if ((q.wait -= dt) <= 0) {
+            I.stock[q.t]++;
+            I.queue.shift();
+            dirty = true;
+          }
+        }
+      }
+      fx = fx.filter((p) => (p.life -= dt) > 0);
+      if (mine(0).length === 25) G.end = "Das Inselreich gehört dir!";
+      if (!mine(0).length && !G.fleets.some((f) => !f.o && (f.land.length || f.units.some((u) => u.t === 3))))
+        G.end = "Dein letztes Fort ist gefallen.";
+      if (G.end) {
+        speed = 0;
+        dirty = true;
+        menu();
+      }
     }
-    // Log rack next to the logger's route.
-    for (let j = 0; j < 3; j++)
-      beam(
-        world,
-        [-3.6, j === 2 ? 1.26 : 0.88, 3.51 + j * 0.18],
-        [-3.6, j === 2 ? 1.26 : 0.88, 5.05 + j * 0.18],
-        0.205,
-        wood,
-      );
-    blocks.push([-3.6, 4.45, 0.27, 1.12]);
-    for (const x of [5, 7.8, 11])
-      for (const z of [-1.17, 1.17]) circles.push([x, z, 0.18, 0.18]);
-    for (const x of [-2.37, 2.87])
-      for (const z of [-6.08, -9.92]) circles.push([x, z, 0.76, 0.76]);
-    circles.push(...rocks);
-    for (const [x, z] of [
-      [-4, 12],
-      [-6, 5],
-    ]) {
-      palm(x, z, 1.04);
-      for (let i = 0; i < 3; i++)
-        beam(
-          world,
-          [x - 3.1, 0.86 + i * 0.28, z - 0.54],
-          [x - 3.1, 0.86 + i * 0.28, z + 0.59],
-          0.17,
-          wood,
-        );
-      blocks.push([x - 3.1, z, 0.18, 0.62]);
+    const terrainCache = new Map();
+    function canvas(w, h) {
+      let e = document.createElement("canvas");
+      e.width = w;
+      e.height = h;
+      return e;
     }
-    for (let j = 0; j < 145; j++) {
-      const a = rnd() * tau,
-        r = radius(a) - 3 - rnd() * 7,
-        x = -33 + r * cos(a),
-        z = r * sin(a);
-      if (
-        x < -7 &&
-        circles.every(([u, v, w]) => hypot(x - u, z - v) > w + 1.32)
-      )
-        palm(x, z, 0.78 + 0.58 * rnd());
+    let ctx = c;
+    function poly(p, col, stroke, l = 1) {
+      ctx.beginPath();
+      p.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+      ctx.closePath();
+      if (col) {
+        ctx.fillStyle = col;
+        ctx.fill();
+      }
+      if (stroke) {
+        ctx.strokeStyle = stroke;
+        ctx.lineWidth = l;
+        ctx.stroke();
+      }
     }
-    // Hand painted grain, tracks and soft contact shadows on the terrain.
-    const tex = document.createElement("canvas");
-    tex.width = tex.height = 2048;
-    const ctx = tex.getContext("2d");
-    ctx.fillStyle = "white";
-    ctx.fillRect(0, 0, 2048, 2048);
-    ctx.scale(20.48, 20.48);
-    ctx.translate(83, 50);
-    for (let i = 0; i < 96000; i++) {
-      const x = rnd() * 100 - 83,
-        z = rnd() * 100 - 50;
-      ctx.fillStyle = i % 3 ? "#95471624" : "#47622a33";
-      ctx.fillRect(x, z, 0.016 + rnd() * 0.107, 0.016 + 0.069 * rnd());
+    function oval(x, y, w, h, col, s, l = 1) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, w, h, 0, 0, TAU);
+      ctx.fillStyle = col;
+      ctx.fill();
+      if (s) {
+        ctx.strokeStyle = s;
+        ctx.lineWidth = l;
+        ctx.stroke();
+      }
     }
-    function shade(x, z, w, h) {
+    function line(x, y, X, Y, col, w = 1) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(X, Y);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+    function box(x, y, w, h, col) {
+      ctx.fillStyle = col;
+      ctx.fillRect(x, y, w, h);
+    }
+    function label(str, x, y, size = 12, col = "#fff3d0", font = "Trebuchet MS") {
+      ctx.font = "bold " + size + "px " + font;
+      ctx.textAlign = "center";
+      ctx.fillStyle = col;
+      ctx.fillText(str, x, y);
+    }
+    function local(x, y, fn, s = 1, a = 0) {
       ctx.save();
-      ctx.translate(x, z);
-      ctx.scale(w, h);
-      ctx.globalAlpha = 0.62;
-      const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-      fill.addColorStop(0, "#2c1308a6");
-      fill.addColorStop(0.5, "#37170656");
-      fill.addColorStop(1, "#35170e00");
-      ctx.fillStyle = fill;
-      ctx.fillRect(-1, -1, 2, 2);
+      ctx.translate(x, y);
+      ctx.rotate(a);
+      ctx.scale(s, s);
+      fn();
       ctx.restore();
     }
-    for (const [x, z, r, h] of circles)
-      shade(x, z, r * 1.6 + 0.07, h * 1.6 + 0.07);
-    for (const [x, z, r, h] of blocks) shade(x, z, r * 1.6, h * 1.6);
-    terrain.material.map = new T.CanvasTexture(tex);
-    terrain.material.map.colorSpace = T.SRGBColorSpace;
-    // Vary the vegetation silhouette with colourful flowering bushes.
-    for (let [x, z] of [
-      [-2.48, 4],
-      [-2.7, -2.8],
-      [2.6, -3.8],
-      [-9, 3],
-      [-10, 4.2],
-      [2.91, 7.24],
-      [-1, -5.2],
-      [-3.8, 7.7],
-    ]) {
-      for (let j = 0; j < 28; j++) {
-        const a = rnd() * tau,
-          b = 0.82 * rnd(),
-          u = x + cos(a) * b,
-          v = z + sin(a) * b;
-        if (road(u, v) < 2.14) continue;
-        oval(world, u, 0.9, v, 0.23, 0.34, 0.18, j % 3 ? 0x5f9e29 : 0x196e37);
-        if (j % 2)
-          oval(
-            world,
-            u,
-            1.18,
-            v,
-            0.115,
-            0.093,
-            0.119,
-            j % 3 ? 0xff3b63 : 0xffbf2c,
-          );
-      }
-    }
-    // Mooring ropes and market bunting.
-    for (let j = 0; j < 13; j++) {
-      let x = -8 + j * 0.31;
-      const y = 3.05 + 0.065 * (x + 6) ** 2;
-      cyl(world, x, y, -0.17, 0.025, 0.39, j % 2 ? 0xb62128 : gold, 0.147, 4);
-    }
-    beam(world, [-8, 2.48, -0.17], [-8, 3.58, -0.17], 0.047, wood);
-    beam(world, [-4.21, 2.48, -0.17], [-4.21, 3.58, -0.17], 0.047, wood);
-    for (let j = 0; j < 12; j++) {
-      const spot = (i) => [
-        -8 + i * 0.31,
-        3.25 + 0.065 * (-2 + i * 0.31) ** 2,
-        -0.17,
-      ];
-      beam(world, spot(j), spot(j + 1), 0.024, dark);
-    }
-    // Details along the port and the coastal fort.
-    for (let n = 0; n < 7; n++) {
-      for (let j = 0; j < 3; j++) {
-        let x = -2.28 + n * 0.74 + (j % 2) * 0.24;
-        if (abs(x) > 0.79)
-          box(
-            fort,
-            x,
-            0.34 + j * 0.59,
-            2.174,
-            0.69,
-            0.53,
-            0.046,
-            j % 2 ? 0xd9b892 : 0xcaa881,
-          );
-      }
-    }
-    for (let x of [-1, 1]) {
-      cyl(fort, x, 1.24, 2.22, 0.13, 0.5, gold);
-      cyl(fort, x, 1.55, 2.22, 0.2, 0.14, dark, 0.06);
-    }
-    for (let i = 0; i < 6; i++) {
-      const x = -8.5 + i * 1.15,
-        z = 10.7 + sin(i);
-      if (road(x, z) < 2.1) continue;
-      oval(world, x, ground(x, z) + 0.17, z, 0.32, 0.49, 0.39, 0x80ae35);
-    }
-    for (let x of [5.26, 5.95, 6.64]) {
-      box(world, x, 0.74, -0.87, 0.53, 0.08, 0.31, 0x9b6238);
-    }
-    for (let i = 0; i < 4; i++) {
-      const x = 4.17 + i * 0.27;
-      cyl(world, x, 0.96, -0.82, 0.095, 0.66, wood);
-    }
-    blocks.push([4.57, -0.82, 0.48, 0.13]);
-    bake(world);
-    const spatial = new Map();
-    for (let c of circles) {
-      const [x, z, w, h] = c;
-      for (let i = Math.floor(x - w - 1); i <= Math.floor(x + w + 1); i++)
-        for (let j = Math.floor(z - h - 1); j <= Math.floor(z + h + 1); j++) {
-          const id = i * 256 + j;
-          if (!spatial.has(id)) spatial.set(id, []);
-          spatial.get(id).push(c);
-        }
-    }
-    const smoke = Array.from({ length: 9 }, () => {
-      const m = mesh(scene, ball, 0xfbf7e7);
-      m.material = new T.MeshBasicMaterial({
-        color: 0xfff7ed,
-        transparent: true,
-        depthWrite: false,
-      });
-      m.castShadow = false;
-      return m;
-    });
-    // Hull runs along local -Z, with an elevated stern.
-    const ship = group(scene, 13, 0, 0),
-      hull = group(ship, 0, 0, 0);
-    function breadth(t) {
-      return (
-        1.28 *
-        Math.pow(max(0.0001, sin(PI * t * 0.91)), 0.54) *
-        (0.83 + t * 0.28)
-      );
-    }
-    for (let s of [-1, 1]) {
-      surface(hull, 0x602b19, 26, 6, (u, v) => [
-        s * breadth(u) * (0.72 + v * 0.25),
-        v * 1.1 + 0.47 * (2 * u - 1) ** 4,
-        (u - 0.5) * 7,
-      ]);
-      for (let j = 0; j < 6; j++)
-        surface(
-          hull,
-          [0x562416, 0xaa5626, 0x804224, red, black, gold][j],
-          32,
-          1,
-          (u, v) => [
-            s * breadth(u) * (0.76 + 0.048 * (j + v)),
-            (j + v) * 0.205 + 0.46 * (2 * u - 1) ** 4,
-            (u - 0.5) * 7,
-          ],
-        );
-      for (let z = -1.5; z < 2; z++) {
-        let x = s * breadth(z / 7 + 0.5);
-        box(hull, x, 0.83, z, 0.09, 0.37, 0.42, black);
-        beam(hull, [x * 0.85, 0.86, z], [x * 1.21, 0.86, z], 0.124, black);
-      }
-    }
-    surface(hull, 0xca8443, 34, 2, (u, v) => [
-      (2 * v - 1) * breadth(u),
-      1.1 + 0.45 * (2 * u - 1) ** 4,
-      (u - 0.5) * 7,
-    ]);
-    for (let z = -3.25; z < 3.5; z += 0.28)
-      box(
-        hull,
-        0,
-        1.117 + 0.45 * (z / 3.5) ** 4,
-        z,
-        breadth(z / 7 + 0.5) * 1.95,
-        0.016,
-        0.018,
-        wood,
-      );
-    box(hull, 0, 1.15, 3.47, 1.49, 0.98, 0.15, wood);
-    for (let x of [-0.5, 0, 0.5])
-      box(hull, x, 1.24, 3.56, 0.31, 0.42, 0.1, gold);
-    beam(hull, [0, 1.23, -2.7], [0, 2, -4.45], 0.071, wood);
-    const sails = [];
-    for (let [z, h] of [
-      [-1.55, 5.15],
-      [0.94, 5.95],
-    ]) {
-      cyl(hull, 0, h / 2 + 0.56, z, 0.115, h - 1, wood, 0.069);
-      for (let s of [-1, 1])
-        for (let offset of [-0.69, 0.69])
-          beam(
-            hull,
-            [0, h - 0.12, z],
-            [s * 0.99, 1.22, z + offset],
-            0.018,
-            dark,
-          );
-      for (let j = 0; j < 2; j++) {
-        let w = j ? 2.3 : 3.25,
-          y = h - 0.53 - (1 - j) * 1.45;
-        beam(hull, [-w * 0.54, y, z], [w * 0.54, y, z], 0.062, wood);
-        let sail = surface(ship, j ? 0xffefc6 : 0xffdc91, 12, 8, (u, v) => [
-          (u - 0.5) * w * (1 + 0.13 * v),
-          y - v * (j ? 1.24 : 1.43) + v * 0.19 * sin(u * PI),
-          z - 0.65 * sin(v * PI) - 0.24 * v,
-        ]);
-        sail.material = sail.material.clone();
-        sail.material.transparent = true;
-        sails.push(sail);
-      }
-    }
-    for (let side of [-1, 1]) {
-      for (let i = 0; i < 18; i++) {
-        const a = i / 18,
-          b = (i + 1) / 18;
-        const rail = (u) => [
-          side * breadth(u),
-          1.42 + 0.45 * (2 * u - 1) ** 4,
-          (u - 0.5) * 7,
-        ];
-        const [x, y, z] = rail(a);
-        beam(hull, rail(a), rail(b), 0.046, gold);
-        cyl(hull, x, y - 0.17, z, 0.038, 0.34, wood);
-      }
-    }
-    box(hull, 0, 1.59, 3.31, 1.62, 0.12, 0.42, gold);
-    cyl(hull, 0, 1.5, 1.96, 0.072, 0.61, wood);
-    const helm = mesh(
-      hull,
-      new T.TorusGeometry(0.24, 0.039, 6, 14),
-      wood,
-      0,
-      1.89,
-      1.96,
-    );
-    for (let i = 0; i < 4; i++)
-      box(hull, 0, 1.89, 1.96, 0.64, 0.028, 0.029, gold).rotation.z =
-        (i * PI) / 4;
-    bake(hull);
-    flag(ship, 0, 5.95, 0.94, 1.25);
-    const pirate = group(scene, 1, 0.66, 0),
-      body = group(pirate, 0, 0, 0),
-      limbs = [];
-    for (let s of [-1, 1]) {
-      let leg = group(pirate, s * 0.145, 0.59, 0),
-        arm = group(pirate, s * 0.353, 1.03, 0);
-      cyl(leg, 0, -0.19, 0, 0.136, 0.43, black);
-      box(leg, 0, -0.46, 0.033, 0.24, 0.27, 0.36, dark);
-      cyl(arm, 0, -0.13, 0, 0.12, 0.43, red, 0.15);
-      cyl(arm, 0, -0.31, 0, 0.136, 0.07, gold);
-      oval(arm, 0, -0.42, 0.04, 0.128, 0.13, 0.14, 0xf5a15f);
-      if (s < 0) {
-        beam(arm, [0, -0.4, 0.14], [-0.19, -0.12, 0.91], 0.048, 0xe9f8ff);
-        cyl(arm, 0, -0.4, 0.18, 0.15, 0.055, gold).rotation.x = PI / 2;
-      }
-      limbs.push(leg, arm);
-    }
-    cyl(body, 0, 0.81, 0, 0.38, 0.72, red, 0.28);
-    cyl(body, 0, 0.74, 0, 0.37, 0.13, dark);
-    box(body, 0, 0.74, 0.36, 0.17, 0.12, 0.04, gold);
-    oval(body, 0, 1.4, 0, 0.37, 0.414, 0.36, 0xe48c51);
-    oval(body, 0, 1.27, 0.148, 0.36, 0.24, 0.29, dark);
-    for (let s of [-1, 1])
-      oval(body, s * 0.13, 1.47, 0.33, 0.037, 0.049, 0.037, black);
-    cyl(body, 0, 1.68, 0, 0.417, 0.22, red);
-    for (let j = 0; j < 3; j++) {
-      let edge = group(body, 0, 1.79, 0);
-      edge.rotation.y = (tau * j) / 3;
-      box(edge, 0, 0, 0.316, 0.986, 0.3, 0.118, black).rotation.x = 0.53;
-      box(edge, 0, 0.129, 0.397, 1.02, 0.047, 0.12, gold);
-    }
-    oval(body, 0, 1.855, 0, 0.41, 0.29, 0.41, black);
-    oval(body, 0.389, 2.11, -0.072, 0.126, 0.455, 0.15, 0xff2822).rotation.z =
-      -0.79;
-    bake(body);
-    // Show a faint silhouette only when a roof or tree occludes the captain.
-    const ghost = body.children[0].clone();
-    ghost.material = new T.MeshBasicMaterial({
-      color: 0xffda69,
-      depthFunc: T.GreaterDepth,
-      transparent: true,
-      opacity: 0.42,
-      depthWrite: false,
-    });
-    ghost.castShadow = false;
-    ghost.renderOrder = 3;
-    body.add(ghost);
-    const ring = mesh(scene, new T.RingGeometry(0.72, 0.766, 48), gold);
-    ring.rotation.x = -PI / 2;
-    ring.material = new T.MeshBasicMaterial({ color: 0xffed80 });
-    ring.castShadow = false;
-    const foam = Array.from({ length: 54 }, () => {
-      let m = mesh(scene, ball, 0xe0ffff);
-      m.castShadow = false;
-      m.visible = false;
-      m.age = 9;
-      return m;
-    });
-    let swimming = false,
-      stamina = 20,
-      safe = vec(1, 0.66, 0),
-      rudder = 0,
-      aboard = false,
-      angle = 0,
-      speed = 0,
-      step = 0,
-      zoom = 1,
-      t = 0,
-      trail = 0;
-    const keys = new Set(),
-      focus = vec(2, 0, 0),
-      ui = document.querySelector("footer");
-    const ripples = mesh(scene, new T.RingGeometry(0.49, 0.535, 32), cream);
-    ripples.material = new T.MeshBasicMaterial({
-      color: 0xbfffff,
-      transparent: true,
-      opacity: 0.75,
-    });
-    ripples.rotation.x = -PI / 2;
-    ripples.castShadow = false;
-    ripples.visible = false;
-    function canSwim(x, z) {
-      if (walkable(x, z)) return true;
-      if (
-        coast(x, z) < -0.52 ||
-        hypot(x + 33, z) > 63 ||
-        !walkable(x, z, 0, true)
-      )
-        return false;
-      return !(abs(x - 13) < 1.38 && abs(z) < 3.64);
-    }
-    // Captain's house. The island keeps simulating while the interior is visible.
-    let inside = false;
-    const cabin = new T.Scene(),
-      room = group(cabin, 100, 0, 0),
-      furniture = [];
-    cabin.background = new T.Color(0x102938);
-    cabin.add(new T.HemisphereLight(0xfff1d5, 0xffbd96, 1.44));
-    const sunshine = put(
-      cabin,
-      new T.DirectionalLight(0xffe3bc, 1.83),
-      94,
-      14,
-      5,
-    );
-    sunshine.target.position.set(100, 0, 0);
-    cabin.add(sunshine.target);
-    sunshine.castShadow = true;
-    sunshine.shadow.mapSize.set(1024, 1024);
-    Object.assign(sunshine.shadow.camera, {
-      left: -11,
-      right: 11,
-      bottom: -11,
-      top: 11,
-      near: 0.1,
-      far: 40,
-    });
-    sunshine.shadow.normalBias = 0.016;
-    const candle = put(
-      cabin,
-      new T.PointLight(0xff9a39, 6, 7),
-      103.8,
-      2.1,
-      -1.65,
-    );
-    const mahogany = 0x622f27,
-      teal = 0x157578,
-      brass = 0xf4b840;
-    box(room, 0, -0.28, 0, 14.4, 0.48, 10.5, dark);
-    for (let i = 0; i < 20; i++) {
-      for (let j = 0; j < 4; j++)
-        box(
-          room,
-          -5.25 + j * 3.5,
-          -0.047,
-          i * 0.5 - 4.75,
-          3.486,
-          0.1,
-          0.49,
-          [0xb87444, 0xc48049, 0xba7447, 0xba7040][(i * 3 + j * 5 + i * j) % 4],
-        );
-    }
-    box(room, 0, 1.66, -5, 14.2, 3.32, 0.32, 0xf0c88c);
-    for (let x of [-7, 7]) {
-      box(room, x, 1.44, 0, 0.3, 2.88, 10.3, 0xd59a63);
-      box(room, x, 2.95, 0, 0.46, 0.18, 10.42, mahogany);
-      for (let z of [-5, 0, 5])
-        box(room, x, 1.57, z, 0.48, 3.14, 0.45, mahogany);
-      box(room, x * 0.59, 0.34, 5, 5.95, 0.68, 0.38, mahogany);
-      box(room, x * 0.59, 0.74, 5, 5.98, 0.13, 0.4, brass);
-    }
-    for (let x of [-4.65, 4.65]) {
-      box(room, x, 1.95, -4.8, 2.52, 2.21, 0.18, mahogany);
-      box(room, x, 1.95, -4.68, 2.27, 1.98, 0.1, 0x58c4d7);
-      for (let i of [-1, 0, 1])
-        box(room, x + i * 0.72, 1.96, -4.57, 0.072, 2, 0.08, cream);
-      box(room, x, 1.95, -4.57, 2.31, 0.076, 0.09, cream);
-    }
-    for (let y of [0.15, 3.34]) box(room, 0, y, -5, 14.4, 0.22, 0.54, mahogany);
-    for (let [w, d, y, c] of [
-      [6.3, 5, 0.02, teal],
-      [5.97, 4.7, 0.036, brass],
-      [5.8, 4.55, 0.052, teal],
-    ])
-      box(room, 0, y, 0.35, w, 0.025, d, c);
-    for (let i = 0; i < 8; i++) {
-      let point = group(room, 0, 0.084, 0.35);
-      point.rotation.y = (i * PI) / 4;
-      cyl(point, 0, 0, 0.78, 0.29, 1.46, cream, 0.01, 4).rotation.x = PI / 2;
-    }
-    cyl(room, 0, 0.1, 0.35, 0.41, 0.045, brass);
-    box(room, -5, 0.5, -2, 2.7, 0.95, 4.7, mahogany);
-    box(room, -5, 1, -2, 2.55, 0.32, 4.5, cream);
-    box(room, -5, 1.22, -1.44, 2.56, 0.16, 3.45, 0xb72932);
-    box(room, -5, 1.32, -2.88, 2.56, 0.06, 0.2, brass);
-    oval(room, -5, 1.34, -3.65, 1.1, 0.25, 0.55, 0xffefc5);
-    furniture.push([-5, -2, 1.4, 2.37]);
-    box(room, 4.5, 1.24, -1.9, 3.53, 0.21, 2.19, wood);
-    for (let x of [3, 6])
-      for (let z of [-2.72, -1.1])
-        box(room, x, 0.6, z, 0.2, 1.2, 0.2, mahogany);
-    furniture.push([4.5, -1.9, 1.79, 1.13]);
-    box(room, 4.61, 1.36, -1.9, 1.71, 0.04, 1.26, cream);
-    for (let i = 0; i < 5; i++)
-      oval(
-        room,
-        4.23 + 0.18 * i,
-        1.4,
-        -1.76 + 0.27 * sin(i * 2),
-        0.15,
-        0.02,
-        0.13,
-        teal,
-      );
-    cyl(room, 3.25, 1.52, -2.4, 0.124, 0.4, cream);
-    oval(room, 3.25, 1.81, -2.4, 0.08, 0.16, 0.08, brass);
-    cyl(room, 5.9, 1.62, -2.47, 0.15, 0.55, 0x155649, 0.069);
-    box(room, 4.5, 0.58, 0.08, 1.2, 0.2, 1.1, wood);
-    box(room, 4.5, 1, 0.6, 1.14, 1.3, 0.15, mahogany);
-    furniture.push([4.5, 0.08, 0.6, 0.62]);
-    for (let x of [-2, 2]) box(room, x, 1.65, -4.74, 0.19, 3.36, 0.25, wood);
-    box(room, 0, 1.65, -4.72, 2.35, 2.47, 0.13, 0x17283a);
-    mesh(room, new T.TorusGeometry(0.66, 0.091, 7, 24), brass, 0, 1.77, -4.53);
-    for (let i = 0; i < 4; i++)
-      box(room, 0, 1.77, -4.52, 0.095, 1.87, 0.08, brass).rotation.z =
-        (i * PI) / 4;
-    box(room, -5, 0.55, 2.8, 2.2, 1.1, 1.35, wood);
-    for (let x of [-5.7, -4.3]) box(room, x, 0.6, 2.8, 0.18, 1.19, 1.41, brass);
-    furniture.push([-5, 2.8, 1.15, 0.69]);
-    for (let x of [4.45, 5.7]) {
-      cyl(room, x, 0.57, 3, 0.56, 1.14, wood);
-      for (let y of [0.23, 0.93]) cyl(room, x, y, 3, 0.58, 0.103, dark);
-    }
-    furniture.push([5, 3, 1.32, 0.62]);
-    box(room, 0, 0.035, 4.55, 2.18, 0.03, 0.88, brass);
-    bake(room);
-    const homeSign = document.createElement("div");
-    homeSign.textContent = "⌂  Mein Haus";
-    homeSign.style.cssText =
-      "position:absolute;background:#102b38ed;color:#ffe39a;font:bold 13px system-ui;transform:translate(-50%,-100%);border:1px solid #ecb75d;padding:4px 10px;border-radius:12px;pointer-events:none";
-    document.body.append(homeSign);
-    function ownDoor() {
-      return inside
-        ? hypot(pirate.position.x - 100, pirate.position.z - 4.7) < 1.95
-        : nowAt(-6, -4.65, 2.1);
-    }
-    function toggleHouse() {
-      keys.clear();
-      inside = !inside;
-      (inside ? cabin : scene).add(pirate, ring);
-      if (inside) {
-        pirate.position.set(100, 0.06, 3.6);
-        pirate.rotation.y = PI;
-      } else {
-        pirate.position.set(-6, 0.66, -4.15);
-        pirate.rotation.y = 0;
-      }
-      focus.set(pirate.position.x, 0, pirate.position.z);
-      get("map").hidden = inside;
-      get("map").style.display = inside ? "none" : "flex";
-      controls();
-      if (inside)
-        ui.innerHTML =
-          "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> Am Ausgang verlassen</span>";
-    }
-    function roomMove(dx, dz, dt) {
-      const p = pirate.position,
-        k = (dt * 4.7) / (hypot(dx, dz) || 1);
-      function free(x, z) {
-        return (
-          abs(x - 100) < 6.43 &&
-          abs(z) < 4.52 &&
-          !furniture.some(
-            ([a, b, w, h]) =>
-              abs(x - 100 - a) < w + 0.35 && abs(z - b) < h + 0.35,
-          )
-        );
-      }
-      if (free(p.x + dx * k, p.z)) p.x += dx * k;
-      if (free(p.x, p.z + dz * k)) p.z += dz * k;
-      if (dx || dz) {
-        step += dt * 12;
-        pirate.rotation.y = atan2(dx, dz);
-      }
-      ring.position.copy(p);
-      ring.position.y = 0.13;
-      candle.intensity = 6 + 0.48 * sin(t * 11);
-      get("mode").textContent = "Mein Haus";
-    }
-
-    function controls() {
-      document.querySelector("#mode").textContent = aboard
-        ? "Auf See"
-        : "An Land";
-      ui.innerHTML = aboard
-        ? "<span><kbd>W</kbd> Segeln</span><span><kbd>A D</kbd> Ruder</span><span><kbd>S</kbd> Bremsen / zurück</span><span><kbd>E</kbd> Anlegen</span>"
-        : "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> Gespräch / Schiff</span><span><kbd>Mausrad</kbd> Zoom</span>";
-    }
-    controls();
-    function distance() {
-      let p = aboard ? ship.position : pirate.position;
-      return hypot(p.x - 11, p.z);
-    }
-    function interact() {
-      if (menu.open) return;
-      if (aboard && distance() < 5.6) {
-        ship.position.set(13, 0, 0);
-        rudder = angle = speed = ship.rotation.y = 0;
-        scene.add(pirate);
-        pirate.position.set(10, 0.66, 0);
-        pirate.rotation.y = -PI / 2;
-        aboard = false;
-      } else if (!aboard && distance() < 2.9) {
-        swimming = false;
-        stamina = 20;
-        ship.add(pirate);
-        pirate.position.set(0, 1.26, 2.29);
-        pirate.rotation.y = PI;
-        aboard = true;
-      }
-      controls();
-    }
-    addEventListener("keydown", (e) => {
-      if (menu.open) return;
-      if (e.code === "KeyE" && !e.repeat && ownDoor()) {
-        toggleHouse();
-        return;
-      }
-      if (e.code === "KeyK" && marketNear()) {
-        trade();
-        return;
-      }
-      if (e.code === "KeyE" && nowAt(-37, 1, 2.5)) {
-        loot();
-        return;
-      }
-      if (e.code === "KeyH" && !e.repeat) {
-        openDialog(null);
-        return;
-      }
-      if (e.code === "KeyE" && !e.repeat && !aboard && distance() >= 2.9) {
-        const n = nearPerson();
-        if (n) {
-          openDialog(n);
-          return;
-        }
-      }
-      keys.add(e.code);
-      if (!e.repeat && e.code === "KeyE") interact();
-    });
-    addEventListener("keyup", (e) => keys.delete(e.code));
-    addEventListener("blur", () => keys.clear());
-    addEventListener(
-      "wheel",
-      (e) => (zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.59, 2.4)),
-    );
-    function resize() {
-      renderer.setPixelRatio(min(devicePixelRatio, 1.6));
-      renderer.setSize(innerWidth, innerHeight);
-    }
-    resize();
-    addEventListener("resize", resize);
-    function walkable(x, z, margin = 0, water = false) {
-      const pier = x > 3 && x < 11.12 && abs(z) < 0.89;
-      if (!water && !pier && coast(x, z) > -0.52 - margin) return false;
-      if (
-        blocks.some(([u, v, w, h, a = 0]) => {
-          const dx = x - u,
-            dz = z - v;
-          return (
-            abs(dx * cos(a) - dz * sin(a)) < w + (0.32 + margin) &&
-            abs(dx * sin(a) + dz * cos(a)) < h + (0.32 + margin)
-          );
-        })
-      )
-        return false;
-      return !spatial
-        .get(Math.floor(x) * 256 + Math.floor(z))
-        ?.some(
-          ([u, v, w, h]) =>
-            abs(x - u) < w + (0.34 + margin) &&
-            ((x - u) / (w + (0.34 + margin))) ** 2 +
-              ((z - v) / (h + (0.34 + margin))) ** 2 <
+    const ink = "#382730",
+      wood = "#824929",
+      cream = "#fff1c0";
+    function palm(x, y, s, a) {
+      local(
+        x,
+        y,
+        () => {
+          oval(2, 0, 12, 4, "#0f412c55");
+          for (let j = 0; j < 7; j++) {
+            let X = sin(j * 0.24) * 6;
+            line(X, -4 * j, X + 1, -4 * j - 5, "#563d26", 5);
+            line(X, -4 * j, X + 1, -4 * j - 4, "#ce8b46", 2);
+          }
+          for (let j = 0; j < 8; j++)
+            local(
+              6,
+              -27,
+              () => {
+                poly(
+                  [
+                    [0, 0],
+                    [6, -5],
+                    [15, -4],
+                    [21, 4],
+                    [14, 1],
+                    [11, 3],
+                    [7, 0],
+                  ],
+                  ["#12673f", "#268d43", "#71b936", "#95ce3e"][j % 4],
+                  "#195938",
+                  0.7,
+                );
+                line(1, 0, 13, -2, "#b6d957", 0.8);
+              },
               1,
-        );
-    }
-    function clearSea(x, z, a) {
-      if (hypot(x + 33, z) > 63) return false;
-      for (let n = -3; n <= 3; n++) {
-        let u = x + n * sin(a),
-          v = z - n * cos(a),
-          r = abs(n) == 3 ? 0.74 : 1.21;
-        if (
-          coast(u, v) < r + 0.32 ||
-          (u < 11.17 + r && u > 4 && abs(v) < 1.3 + r)
-        )
-          return false;
-      }
-      return true;
-    }
-    function move(dt) {
-      const dx = Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
-        dz = Number(keys.has("KeyS")) - Number(keys.has("KeyW"));
-      if (inside) roomMove(dx, dz, dt);
-      else if (!aboard) {
-        let p = pirate.position,
-          k = (dt * (swimming ? 1.85 : 4.7)) / (hypot(dx, dz) || 1);
-        const slices = Math.ceil(k / 0.09);
-        for (let j = 0; j < slices; j++) {
-          if (canSwim(p.x + (dx * k) / slices, p.z)) p.x += (dx * k) / slices;
-          if (canSwim(p.x, p.z + (dz * k) / slices)) p.z += (dz * k) / slices;
-        }
-        const pier = p.x > 3 && p.x < 11.14 && abs(p.z) < 0.9;
-        swimming = !pier && coast(p.x, p.z) > 0.27;
-        if (swimming) {
-          stamina = max(0, stamina - dt);
-          p.y = -1.02 + 0.08 * sin(t * 5);
-          if (!stamina) {
-            p.copy(safe);
-            swimming = false;
-            keys.clear();
-            reward("Erschöpft · Zurück an Land", p.x, p.z);
-          }
-        } else {
-          stamina = min(20, stamina + dt * 2);
-          p.y = pier ? 0.66 : ground(p.x, p.z);
-          if (walkable(p.x, p.z)) safe.copy(p);
-        }
-        get("mode").textContent = swimming
-          ? "Schwimmen · " + Math.ceil(stamina) + " s"
-          : stamina < 20
-            ? "Erholung · " + Math.ceil(stamina) + "/20"
-            : "An Land";
-        if (dx || dz) {
-          step += dt * 12;
-          pirate.rotation.y = atan2(dx, dz);
-        }
-        ring.position.copy(p);
-        ring.position.y += 0.07;
-      } else {
-        const p = ship.position;
-        // Slow rudder response and progressive turning as the hull picks up speed.
-        const throttle = dz < 0 ? 7.3 : dz > 0 ? -2.25 : 0;
-        const braking = throttle * speed < 0;
-        speed +=
-          (throttle - speed) *
-          (1 - Math.exp(-dt * (braking ? 1.65 : dz === 0 ? 0.78 : 0.59)));
-        if (!dz && abs(speed) < 0.06) speed = 0;
-        rudder += (dx - rudder) * (1 - Math.exp(-dt * 2.45));
-        const next = angle + rudder * dt * (0.17 + (0.62 * abs(speed)) / 7.3);
-        if (clearSea(p.x, p.z, next)) angle = next;
-        ship.rotation.y = -angle;
-        let x = p.x + sin(angle) * speed * dt,
-          z = p.z - cos(angle) * speed * dt;
-        if (clearSea(x, z, angle)) {
-          p.x = x;
-          p.z = z;
-        } else speed = 0;
-        trail += abs(speed) * dt;
-        if (trail > 0.24) {
-          trail = 0;
-          for (let s of [-1, 1]) {
-            let m = foam.find((o) => o.age > 1);
-            if (!m) break;
-            m.age = 0;
-            m.visible = true;
-            m.position.set(
-              p.x + s * cos(angle) - sin(angle) * 2,
-              0.055,
-              p.z + s * sin(angle) + cos(angle) * 2,
+              j * 0.785,
             );
-            m.vx = s * cos(angle);
-            m.vz = s * sin(angle);
-          }
-        }
-      }
-      ring.visible = !aboard && !swimming;
-      ripples.visible = swimming;
-      if (swimming) {
-        ripples.position.set(pirate.position.x, 0.05, pirate.position.z);
-        ripples.scale.setScalar(1 + 0.25 * sin(t * 5));
-      }
-      ghost.visible =
-        !aboard &&
-        blocks.some(
-          ([x, z, w, h]) =>
-            w > 1 &&
-            abs(x - pirate.position.x) < w &&
-            z - pirate.position.z > h - 0.2 &&
-            z - pirate.position.z < h + 1.9,
-        );
-      let stride = aboard || (!dx && !dz) ? 0 : sin(step);
-      limbs.forEach(
-        (m, i) => (m.rotation.x = stride * (i === 0 || i === 3 ? 0.55 : -0.55)),
+        },
+        s,
+        a,
       );
-      if (swimming) {
-        limbs[1].rotation.x = -1.8 + sin(t * 6);
-        limbs[3].rotation.x = -1.8 - sin(t * 6);
+    }
+    function terrain(I) {
+      if (terrainCache.has(I.i)) return terrainCache.get(I.i);
+      let prev = seed;
+      seed = I.i * 173 + 54;
+      let e = canvas(1320, 1040);
+      ctx = e.getContext("2d");
+      ctx.scale(2, 2);
+      ctx.translate(330, 260);
+      let a = rng() * 6,
+        b = rng() * 6;
+      function radius(t) {
+        return 219 + 12 * sin(t * 3 + a) + 8 * cos(t * 6 + b) + 4 * sin(t * 13 + b) + 3 * sin(t * 21 + a);
       }
-      body.position.y = abs(stride) * 0.092 + 0.018 * sin(t * 3);
-      for (let m of foam)
-        if (m.visible) {
-          m.age += dt;
-          m.visible = m.age < 1;
-          m.position.x += m.vx * dt;
-          m.position.z += m.vz * dt;
-          m.scale.setScalar((1 - m.age) * 0.21);
+      function shore(r, col, dy = 0, s, w) {
+        let p = [];
+        for (let j = 0; j < 180; j++) {
+          let t = (j / 180) * TAU,
+            d = radius(t) * r;
+          p.push([cos(t) * d, sin(t) * d * 0.72 + dy]);
         }
-    }
-    const map = document.querySelector("#map canvas").getContext("2d");
-    function radar() {
-      map.fillStyle = "#085272";
-      map.fillRect(0, 0, 280, 280);
-      map.save();
-      map.translate(140, 140);
-      map.scale(2.07, 2.07);
-      map.beginPath();
-      for (let a = 0; a < tau; a += 0.025)
-        map.lineTo(radius(a) * cos(a), radius(a) * sin(a));
-      map.closePath();
-      map.fillStyle = "#65a349";
-      map.fill();
-      map.strokeStyle = "#ffdb8d";
-      map.lineWidth = 1.6;
-      map.stroke();
-      map.strokeStyle = "#dfca85";
-      map.lineWidth = 1.12;
-      for (const [x, z, u, v] of streets) {
-        map.beginPath();
-        map.moveTo(x + 33, z);
-        map.lineTo(u + 33, v);
-        map.stroke();
+        poly(p, col, s, w);
       }
-      for (const [x, z] of homes) {
-        map.fillStyle = "#ab4726";
-        map.fillRect(x + 32, z - 1, 2, 2);
-      }
-      map.fillStyle = "#fff";
-      map.fillRect(37, -1, 7, 2);
-      for (const [x, z] of [
-        [-30, -16],
-        [-24.24, 14],
-        [-39, 1],
-        [0.25, -8],
-      ]) {
-        map.fillStyle = "#f6d899";
-        map.fillRect(x + 32, z - 1, 2, 2);
-      }
-      if (!aboard) {
-        map.fillStyle = "#fff";
-        map.beginPath();
-        map.moveTo(46, -2);
-        map.lineTo(47, 1);
-        map.lineTo(45, 1);
-        map.fill();
-      }
-      let p = aboard ? ship.position : pirate.position;
-      for (let worker of residents)
-        if (worker.hired) {
-          map.fillStyle = "#acffff";
-          map.beginPath();
-          map.arc(
-            worker.actor.getWorldPosition(vec()).x + 33,
-            worker.actor.getWorldPosition(vec()).z,
-            1.55,
-            0,
-            tau,
-          );
-          map.fill();
-        }
-      map.translate(p.x + 33, p.z);
-      map.rotate(aboard ? angle : PI - pirate.rotation.y);
-      map.beginPath();
-      map.moveTo(0, -3.9);
-      map.lineTo(2.8, 2.9);
-      map.lineTo(0, 1.8);
-      map.lineTo(-2.8, 2.9);
-      map.closePath();
-      map.strokeStyle = "#53291a";
-      map.stroke();
-      map.fillStyle = "#ffbd35";
-      map.fill();
-      map.restore();
-      map.fillStyle = "white";
-      map.textAlign = "center";
-      map.font = "bold 22px Georgia";
-      map.fillText("N", 140, 28);
-    }
-    let camZoom = 1;
-    // Each worker has his own work cycle and a single hiring cost.
-    const get = (id) => document.getElementById(id),
-      menu = get("crew");
-    let money = 2400,
-      logs = 0;
-    function worker(shirt, isJack) {
-      const actor = group(scene, 0, 0, 0),
-        torso = group(actor, 0, 0, 0),
-        joints = [];
-      actor.visible = false;
-      actor.scale.setScalar(0.97);
-      for (let s of [-1, 1]) {
-        const leg = group(actor, s * 0.14, 0.61, 0),
-          arm = group(actor, s * 0.31, 1.06, 0);
-        cyl(leg, 0, -0.24, 0, 0.131, 0.51, black);
-        box(leg, 0, -0.51, 0.04, 0.245, 0.21, 0.39, wood);
-        cyl(arm, 0, -0.17, 0, 0.112, 0.38, shirt, 0.145);
-        cyl(arm, 0, -0.42, 0, 0.105, 0.22, 0xcc7d49);
-        joints.push(leg, arm);
-      }
-      cyl(torso, 0, 0.84, 0, 0.305, 0.64, shirt, 0.33);
-      cyl(torso, 0, 0.62, 0, 0.317, 0.108, dark);
-      oval(torso, 0, 1.39, 0, 0.363, 0.37, 0.335, 0xcf8352);
-      for (let i of [-1, 1])
-        oval(torso, i * 0.13, 1.4, 0.301, 0.035, 0.047, 0.02, black);
-      cyl(
-        torso,
-        0,
-        1.59,
-        0,
-        isJack ? 0.51 : 0.346,
-        0.08,
-        isJack ? gold : cream,
-      );
-      cyl(torso, 0, 1.71, 0, 0.342, 0.19, isJack ? 0xd59232 : cream, 0.29);
-      if (!isJack)
-        for (let i of [0.8, 1.02]) cyl(torso, 0, i, 0, 0.34, 0.075, cream);
-      const cargo = group(actor, 0, 1, 0.5),
-        tool = group(joints[3], 0, -0.47, 0);
-      bake(torso);
-      return { actor, joints, cargo, tool, hired: false, time: 0 };
-    }
-    // A small shared walking grid. Prefer the painted trails and use the
-    // captain's collisions even for the diagonal steps between grid points.
-    const paths = new Map(),
-      cell = 0.5;
-    const nodeAt = (i, j) => paths.get(i * 256 + j);
-    for (let i = -160; i <= 22; i++)
-      for (let j = -91; j <= 91; j++) {
-        const x = i * cell,
-          z = j * cell;
-        if (walkable(x, z, 0.065))
-          paths.set(i * 256 + j, {
-            x,
-            z,
-            i,
-            j,
-            cost: 1 + min(3, max(0, road(x, z) - 0.75) * 2),
-            links: [],
-          });
-      }
-    function segment(a, b) {
-      const n = Math.ceil(hypot(a.x - b.x, a.z - b.z) / 0.09);
-      for (let k = 1; k <= n; k++)
-        if (
-          !walkable(
-            a.x + ((b.x - a.x) * k) / n,
-            a.z + ((b.z - a.z) * k) / n,
-            0.056,
-          )
-        )
-          return false;
-      return true;
-    }
-    for (const a of paths.values()) {
-      for (const [di, dj] of [
-        [0, 1],
-        [1, 0],
-        [1, 1],
-        [1, -1],
-      ]) {
-        const b = nodeAt(a.i + di, a.j + dj);
-        if (!b || !segment(a, b)) continue;
-        const cost = (a.cost + b.cost) * 0.5 * hypot(di, dj);
-        a.links.push([b, cost]);
-        b.links.push([a, cost]);
-      }
-    }
-    function nearest(x, z) {
-      const i = Math.round(x / cell),
-        j = Math.round(z / cell);
-      for (let r = 0; r < 7; r++)
-        for (let u = -r; u <= r; u++)
-          for (let v = -r; v <= r; v++) {
-            const a = nodeAt(i + u, j + v);
-            if (a && (!walkable(x, z) || segment({ x, z }, a))) return a;
-          }
-    }
-    function route(start, goal) {
-      const open = new Set([start]),
-        prev = new Map(),
-        cost = new Map([[start, 0]]);
-      while (open.size) {
-        let a,
-          score = Infinity;
-        for (const n of open) {
-          const value = cost.get(n) + hypot(goal.i - n.i, goal.j - n.j);
-          if (value < score) {
-            a = n;
-            score = value;
-          }
-        }
-        if (a === goal) {
-          const result = [];
-          for (let n = a; n; n = prev.get(n)) result.unshift(n);
-          return result;
-        }
-        open.delete(a);
-        for (const [b, weight] of a.links) {
-          const g = cost.get(a) + weight;
-          if (g >= (cost.get(b) ?? Infinity)) continue;
-          cost.set(b, g);
-          prev.set(b, a);
-          open.add(b);
-        }
-      }
-      return [];
-    }
-    const residents = [];
-    function resident(npc, stops, pace) {
-      const itinerary = stops.map(([x, z]) => nearest(x, z));
-      const first = itinerary[0];
-      Object.assign(npc, {
-        itinerary,
-        pace,
-        stop: 0,
-        wait: 0,
-        steps: 0,
-        route: [],
-        ready: false,
-      });
-      npc.actor.position.set(first.x, ground(first.x, first.z), first.z);
-      npc.actor.visible = true;
-      animateCrew(npc, 0, false, false, 0);
-      residents.push(npc);
-    }
-    // Each person keeps their appearance and skills when they change occupations.
-    const citizens = [
-      [
-        "Tomás",
-        0x268741,
-        [5, 2, 3],
-        [
-          [-2, 1],
-          [1, 4],
-          [-2, 3],
-          [-3, 0],
-        ],
-      ],
-      [
-        "Bruno",
-        0x1c65af,
-        [2, 5, 3],
-        [
-          [3, -1],
-          [6, 0],
-          [2, 0],
-          [1, -3],
-        ],
-      ],
-      [
-        "Isabel",
-        0xbc4257,
-        [2, 3, 5],
-        [
-          [-1, -4],
-          [-3, -2],
-          [-7, -2.5],
-          [0, -1],
-        ],
-      ],
-      [
-        "Rafael",
-        0xe57226,
-        [4, 4, 2],
-        [
-          [-1, 6],
-          [0, 9],
-          [-15, 8],
-          [-3, 8],
-        ],
-      ],
-      [
-        "María",
-        0x854ab2,
-        [3, 2, 5],
-        [
-          [-11, 3],
-          [-16, 8],
-          [-20, 4],
-          [-12, -2.5],
-        ],
-      ],
-      [
-        "León",
-        0x159a9a,
-        [3, 5, 1],
-        [
-          [-15, -2.5],
-          [-3, -2.5],
-          [2, 1],
-        ],
-      ],
-      [
-        "Sofía",
-        0xe09a2d,
-        [4, 2, 4],
-        [
-          [-23, 9],
-          [-26, 8],
-          [-32, 8],
-          [-23, 8],
-        ],
-      ],
-      [
-        "Nelson",
-        0x3862aa,
-        [4, 4, 1],
-        [
-          [-20, -10],
-          [-29, -12],
-          [-20, -4],
-        ],
-      ],
-      [
-        "Inés",
-        0xd83b26,
-        [2, 4, 5],
-        [
-          [-36, -12],
-          [-45, -11],
-          [-30, -12],
-        ],
-      ],
-      [
-        "Joaquín",
-        0x3b9776,
-        [5, 2, 2],
-        [
-          [-45, 6],
-          [-45, -10],
-          [-53, -12],
-        ],
-      ],
-      [
-        "Amalia",
-        0xb94863,
-        [3, 1, 5],
-        [
-          [-51, 8],
-          [-56, 8],
-          [-45, 7],
-        ],
-      ],
-      [
-        "Diego",
-        0x446bad,
-        [3, 5, 3],
-        [
-          [-51, -12],
-          [-58, -12],
-          [-45, -9],
-        ],
-      ],
-      [
-        "Pilar",
-        0xb28b24,
-        [5, 3, 2],
-        [
-          [-20, 16],
-          [-20, 23],
-          [-34, 23],
-        ],
-      ],
-      [
-        "Benito",
-        0xcc6141,
-        [4, 1, 4],
-        [
-          [-42, 23],
-          [-45, 16],
-          [-45, 9],
-        ],
-      ],
-      [
-        "Camila",
-        0x14887b,
-        [1, 4, 5],
-        [
-          [-34, -23],
-          [-21, -23],
-          [-20, -13],
-        ],
-      ],
-      [
-        "Mateo",
-        0x853980,
-        [3, 5, 2],
-        [
-          [-43, -23],
-          [-45, -16],
-          [-30, -12],
-        ],
-      ],
-      [
-        "Luz",
-        0xff9029,
-        null,
-        [
-          [0.5, 3],
-          [-2, 3.5],
-          [-3, 1.5],
-          [1.5, 2],
-        ],
-      ],
-      [
-        "Nico",
-        0x2c99cc,
-        null,
-        [
-          [-3, 2],
-          [1, 3.5],
-          [-1, 4],
-          [-2, 1],
-        ],
-      ],
-      [
-        "Paco",
-        0xe65443,
-        null,
-        [
-          [-13, 7],
-          [-17, 6],
-          [-19, 8],
-          [-12, 8],
-        ],
-      ],
-      [
-        "Alba",
-        0x62b339,
-        null,
-        [
-          [-16, 6],
-          [-13, 8],
-          [-18, 9],
-        ],
-      ],
-      [
-        "Sol",
-        0xd15194,
-        null,
-        [
-          [-49, 7],
-          [-43, 8],
-          [-46, 10],
-        ],
-      ],
-      [
-        "Hugo",
-        0x2182ac,
-        null,
-        [
-          [-46, 9],
-          [-52, 8],
-          [-44, 7],
-        ],
-      ],
-      [
-        "Mila",
-        0xff9c26,
-        null,
-        [
-          [-24, -11],
-          [-21, -13],
-          [-20, -8],
-        ],
-      ],
-      [
-        "Luis",
-        0xca3528,
-        null,
-        [
-          [-22, -12],
-          [-20, -9],
-          [-21, -14],
-        ],
-      ],
-    ];
-    citizens.forEach(([name, shirt, skills, stops], i) => {
-      const npc = worker(shirt, i % 2 === 0);
-      Object.assign(npc, { name, skills, child: !skills });
-      if (!skills) {
-        npc.actor.scale.setScalar(0.65);
-        // Give the young runners their own proportions, hairstyle and a quicker gait.
-        for (let arm of npc.joints) arm.scale.y = 0.88;
-        oval(
-          npc.actor,
-          0,
-          1.69,
-          -0.08,
-          0.42,
-          0.29,
-          0.41,
-          i % 2 ? 0x622d1a : 0x46241d,
-        );
-        if (i % 2 === 0)
-          oval(npc.actor, 0, 1.84, -0.39, 0.184, 0.193, 0.19, 0x532d14);
-      } else if (i % 3 === 1) {
-        box(npc.actor, 0, 1.21, 0.26, 0.33, 0.12, 0.22, 0xf1ad27);
-      }
-      resident(
-        npc,
-        stops,
-        skills ? 1.15 + 0.13 * (i % 5) : 2.2 + 0.16 * (i % 3),
-      );
-    });
-    function stroll(npc, dt) {
-      if (npc.ready) return;
-      const p = npc.actor.position;
-      if (npc.wait > 0) {
-        npc.wait -= dt;
-        return;
-      }
-      if (!npc.route.length) {
-        npc.stop = (npc.stop + 1) % npc.itinerary.length;
-        const dest = npc.hired ? npc.job : npc.itinerary[npc.stop];
-        npc.route = route(nearest(p.x, p.z), dest);
-        if (!npc.route.length) {
-          npc.wait = 1;
-          return;
-        }
-        if (npc.hired) npc.route.push(npc.workplace);
-      }
-      let budget = dt * (npc.hired ? 2.8 : npc.pace);
-      while (npc.route.length && budget > 0) {
-        let to = npc.route[0],
-          dx = to.x - p.x,
-          dz = to.z - p.z,
-          d = hypot(dx, dz);
-        if (d < 0.0001) {
-          npc.route.shift();
+      for (let j = 14; j > 0; j--) shore(1.03 + j * 0.022, "rgba(46,225,203,.095)");
+      shore(1.13, "#6cf2d55c", 4);
+      shore(1.055, "#caffed", 5, "#a5fff8", 2);
+      shore(1.025, "#bc8451", 6);
+      shore(1, "#ffdc91", 4);
+      shore(0.986, "#fff0b5");
+      shore(0.918, "#efc477");
+      shore(0.896, "#b7c95a");
+      shore(0.856, "#78af44");
+      shore(0.817, "#84b74c");
+      for (let i = 0; i < 1450; i++) {
+        let t = rng() * TAU,
+          d = Math.sqrt(rng()) * radius(t) * 1.29,
+          x = cos(t) * d,
+          y = sin(t) * d * 0.72;
+        if (d > radius(t) * 1.05) {
+          line(x, y, x + rng() * 11, y - 1, "#dcffff85", rng() * 2);
           continue;
         }
-        const step = min(budget, d);
-        p.x += (step * dx) / d;
-        p.z += (step * dz) / d;
-        budget -= step;
-        npc.steps += step * 5.3;
-        const yaw = npc.actor.rotation.y,
-          delta = atan2(dx, dz) - yaw;
-        npc.actor.rotation.y += atan2(sin(delta), cos(delta)) * min(1, dt * 10);
-        if (step === d) npc.route.shift();
+        oval(
+          x,
+          y,
+          1 + rng() * 4,
+          0.6 + rng() * 1.7,
+          d > radius(t) * 0.89 ? "#d79a4c65" : pick(["#c2df6e7d", "#5c983e7a", "#467f3755"]),
+        );
       }
-      const stride = 0.49 * sin(npc.steps);
-      p.y =
-        (p.x > 3 && abs(p.z) < 0.9 ? 0.66 : ground(p.x, p.z)) +
-        0.058 * abs(stride);
-      animateCrew(npc, stride, false, false, 0);
-      if (!npc.route.length) {
-        animateCrew(npc, 0, false, false, 0);
-        if (npc.hired) npc.ready = true;
-        else npc.wait = npc.child ? 0.12 + rnd() * 0.55 : 0.7 + rnd() * 2.1;
-      }
-    }
-    const deckSpots = [
-      [-0.47, -2.05],
-      [0.47, -2.05],
-      [-0.67, -0.83],
-      [0.67, -0.83],
-      [-0.68, 0.35],
-      [0.68, 0.35],
-      [-0.5, 1.63],
-    ];
-    const jobs = [
-      {
-        title: "Holzfällerei",
-        slots: [
-          [2, 6],
-          [-5, 12],
-          [-7, 5],
-        ],
-      },
-      { title: "Matrose", slots: deckSpots.map(() => [10.5, 0]) },
-      {
-        title: "Markthandel",
-        slots: [
-          [-5, 2.5],
-          [-6.5, 2.5],
-          [-8, 2.5],
-        ],
-      },
-    ];
-    const employees = (role) => residents.filter((n) => n.role === role);
-    function freeSlot(role) {
-      return jobs[role].slots.findIndex(
-        (_, i) => !employees(role).some((n) => n.slot === i),
-      );
-    }
-    const aboardCount = () => employees(1).length;
-    function refresh() {
-      get("coins").textContent = money.toLocaleString("de-CH", {
-        maximumFractionDigits: 2,
-      });
-      get("timber").textContent = logs;
-      get("hire").textContent =
-        "Schiff " + aboardCount() + "/" + deckSpots.length + " · Bilanz H";
-    }
-    let candidate = null,
-      role = 0;
-    function nearPerson() {
-      if (inside || aboard || swimming) return null;
-      let best = 2.8,
-        found = null;
-      for (const n of residents) {
-        if (n.child || n.actor.parent === ship) continue;
-        const d = n.actor.position.distanceTo(pirate.position);
-        if (d < best && segment(pirate.position, n.actor.position)) {
-          found = n;
-          best = d;
+      for (let j = 0; j < 10; j++) {
+        let t = j * 0.63 + a;
+        for (let k = 0; k < 16; k++) {
+          let x = cos(t) * k * 11,
+            y = sin(t) * k * 8;
+          oval(x, y, 9, 6, "#d8b76799");
         }
       }
-      return found;
+      for (let j = 0; j < 69; j++) {
+        let t = rng() * TAU,
+          d = radius(t) * (0.69 + rng() * 0.21),
+          x = cos(t) * d,
+          y = sin(t) * d * 0.72;
+        if (absDock(x, y)) continue;
+        if (j % 5 === 0) {
+          oval(x, y, 11, 6, "#615d44");
+          poly(
+            [
+              [x - 10, y],
+              [x - 6, y - 10],
+              [x + 3, y - 13],
+              [x + 9, y - 4],
+              [x + 3, y + 1],
+            ],
+            "#a09878",
+          );
+          line(x - 6, y - 10, x + 2, y - 12, "#ead5ab", 3);
+        } else if (j % 3 === 0) palm(x, y, 0.65 + rng() * 0.65, rng() * 0.7 - 0.35);
+        else
+          for (let k = 0; k < 5; k++) {
+            let X = x + rng() * 16,
+              Y = y + rng() * 8;
+            oval(X, Y, 8, 6, "#246737");
+            oval(X - 1, Y - 3, 7, 5, pick(["#579f31", "#8dbb34", "#438c3f"]));
+          }
+      }
+      for (let j = 0; j < 19; j++) {
+        let y = 120 + j * 4;
+        box(21, y, 36, 5, "#583521");
+        box(22, y, 34, 3, "#c98242");
+        if (j % 4 === 0)
+          for (let x of [22, 54]) {
+            box(x, y - 4, 4, 9, wood);
+            oval(x + 2, y - 4, 3, 2, cream);
+          }
+      }
+      ctx = c;
+      seed = prev;
+      terrainCache.set(I.i, e);
+      return e;
     }
-    function openDialog(n) {
-      keys.clear();
-      candidate = n;
-      get("choices").hidden = !n;
-      get("roster").replaceChildren();
-      get("reply").textContent = "";
-      if (n) {
-        get("subtitle").textContent =
-          "Eignung · " + money.toFixed(2) + " Gold verfügbar";
-        get("person").textContent = n.name;
-        choose(n.hired ? n.role : n.skills.indexOf(max(...n.skills)));
+    function absDock(x, y) {
+      return y > 80 && x > 8 && x < 75;
+    }
+    function flag(x, y, col, s = 1) {
+      local(
+        x,
+        y,
+        () => {
+          line(0, 2, 0, -32, ink, 2);
+          poly(
+            [
+              [0, -32],
+              [12, -30],
+              [23, -32],
+              [19, -25],
+              [24, -19],
+              [11, -17],
+              [0, -20],
+            ],
+            col,
+            ink,
+            1,
+          );
+          oval(8, -25, 3, 3, "#fff");
+          line(6, -21, 10, -21, cream, 1.5);
+        },
+        s,
+      );
+    }
+    function tower(x, y, s, roof) {
+      local(
+        x,
+        y,
+        () => {
+          box(-10, -23, 20, 25, "#836448");
+          box(-9, -23, 12, 24, "#e4bc80");
+          oval(0, 0, 10, 4, "#94724b");
+          box(-4, -14, 4, 9, ink);
+          if (roof) {
+            poly(
+              [
+                [-14, -22],
+                [0, -42],
+                [14, -22],
+                [0, -17],
+              ],
+              "#aa4228",
+              ink,
+              1.5,
+            );
+            poly(
+              [
+                [-13, -22],
+                [0, -40],
+                [1, -20],
+              ],
+              "#ff9450",
+            );
+          } else {
+            oval(0, -22, 12, 6, "#f4d495", ink);
+            for (let j = -10; j <= 10; j += 5) box(j - 1, -28 + Math.abs(j) * 0.25, 4, 6, "#e8c082");
+          }
+        },
+        s,
+      );
+    }
+    function structure(t, col, a = 0) {
+      oval(0, 4, t ? 29 : 48, t ? 11 : 18, "#19372960");
+      if (t === 0) {
+        tower(0, -12, 1.45, true);
+        flag(0, -69, col, 1.25);
+        for (let x of [-24, 24]) tower(x, -5, 1.12, true);
+        box(-26, -16, 52, 26, "#876445");
+        box(-24, -16, 47, 22, "#dfb479");
+        for (let x = -23; x < 25; x += 8) box(x, -21, 5, 7, "#ffe4a3");
+        oval(0, 2, 8, 10, ink);
+        box(-8, 1, 16, 10, ink);
+        box(-5, 0, 10, 10, wood);
+        for (let x of [-27, 27]) tower(x, 10, 1, false);
+        return;
+      }
+      if (t < 4) {
+        tower(0, 1, 1.3, false);
+        oval(0, -29, 14, 7, "#56433a");
+        local(
+          0,
+          -30,
+          () => {
+            box(-6, -6, 29, 12, ink);
+            box(-3, -5, 25, 7, t === 3 ? "#6ba5ac" : t === 2 ? "#d9893b" : "#58656b");
+            box(17, -7, 5, 14, ink);
+            line(-2, -4, 16, -4, "#e6ddbe", 2);
+          },
+          t === 2 ? 0.79 : 1,
+          a,
+        );
+        return;
+      }
+      let roof = ["#000", "", "", "", "#eaa229", "#ac4d2e", "#c64836", "#277c9c"][t];
+      poly(
+        [
+          [-20, -17],
+          [8, -10],
+          [22, -20],
+          [22, 1],
+          [8, 9],
+          [-20, 2],
+        ],
+        "#8b4a29",
+        ink,
+      );
+      poly(
+        [
+          [-20, -17],
+          [8, -10],
+          [8, 8],
+          [-20, 2],
+        ],
+        "#ffd18b",
+      );
+      box(-13, -9, 8, 14, "#512f28");
+      box(-2, -7, 6, 6, "#18414a");
+      poly(
+        [
+          [-25, -16],
+          [-10, -34],
+          [19, -29],
+          [11, -9],
+        ],
+        roof,
+        ink,
+        1.5,
+      );
+      poly(
+        [
+          [11, -9],
+          [19, -29],
+          [27, -18],
+        ],
+        "#77392a",
+        ink,
+      );
+      for (let j = 0; j < 4; j++) line(-18 + j * 7, -17 + j, -8 + j * 7, -31 + j, "#ffe7a270", 2);
+      if (t === 4) for (let j = 0; j < 4; j++) oval(10 + j * 4, 5 - (j % 2) * 4, 4, 3, "#ffce3c", "#b26515");
+      if (t === 5)
+        for (let j = 0; j < 3; j++) {
+          box(8, 1 - j * 4, 18, 5, wood);
+          oval(8, 4 - j * 4, 3, 3, "#ffcd85", ink);
+        }
+      if (t === 6)
+        for (let j = 0; j < 2; j++) {
+          box(10 + j * 9, -6, 8, 13, wood);
+          oval(14 + j * 9, -6, 4, 2, "#ffc16d");
+          line(10 + j * 9, 0, 18 + j * 9, 0, ink, 2);
+        }
+      if (t === 7) flag(-17, -24, col, 0.7);
+    }
+    function ship(t, col, a = 0, still = false) {
+      let s = [0.77, 1, 1.23, 0.98, 0.84, 0.9][t];
+      ctx.scale(s, s);
+      if (cos(a) < 0) ctx.scale(-1, 1);
+      let tilt = sin(a) * 0.45;
+      if (!still) {
+        for (let j of [-1, 1]) line(-8, j * 5, -37, j * 9 - tilt * 37, "#c6ffff99", 2);
+      }
+      oval(0, 2, 24, 7, "#07273480");
+      local(
+        0,
+        0,
+        () => {
+          poly(
+            [
+              [-24, -9],
+              [26, -8],
+              [15, 4],
+              [-15, 5],
+            ],
+            "#633221",
+            ink,
+            1.5,
+          );
+          line(-22, -6, 23, -6, "#edb458", 2);
+          line(13, -6, 32, -13, ink, 1.6);
+          for (let j = -13; j < 16; j += 7) box(j, -4, 4, 4, "#1a1722");
+        },
+        1,
+        tilt,
+      );
+      for (let j of t === 0 ? [0] : [-11, 8]) {
+        let y = j * tilt - (j === 8 ? 4 : 0);
+        line(j, y - 6, j, y - 42, ink, 2);
+        poly(
+          [
+            [j - 8, y - 35],
+            [j + 8, y - 37],
+            [j + 13, y - 15],
+            [j - 7, y - 13],
+            [j - 4, y - 24],
+          ],
+          t === 4 ? "#f88839" : cream,
+          "#664b37",
+          1,
+        );
+        poly(
+          [
+            [j - 7, y - 34],
+            [j + 9, y - 36],
+            [j + 10, y - 31],
+            [j - 6, y - 29],
+          ],
+          col,
+        );
+        if (t === 5) {
+          box(j, y - 29, 3, 12, "#c33");
+          box(j - 4, y - 25, 11, 3, "#c33");
+        }
+      }
+      flag(t ? 8 : 0, t ? -43 : -39, col, 0.47);
+    }
+    function icon(e, t) {
+      ctx = e.getContext("2d");
+      ctx.clearRect(0, 0, e.width, e.height);
+      if (t >= 20)
+        local(22, 23, () => {
+          if (t === 20) {
+            for (let y of [6, 2, -2]) oval(0, y, 15, 9, "#f4a31f", "#8b4a17", 2);
+            oval(0, -5, 15, 10, "#ffd850", "#fff390", 2);
+            label("$", 0, -1, 13, "#a35b19");
+          }
+          if (t === 21)
+            for (let j of [-1, 1, 0])
+              local(
+                j * 6,
+                j ? 4 : -4,
+                () => {
+                  box(-13, -5, 25, 10, wood);
+                  box(-13, -4, 24, 4, "#d58739");
+                  oval(12, 0, 5, 5, "#ffce7a", ink);
+                  oval(12, 0, 2, 2, wood);
+                },
+                1,
+                -0.55,
+              );
+          if (t === 22) {
+            oval(0, 0, 12, 16, "#ad5628", ink);
+            box(-10, -10, 20, 20, "#ce7a37");
+            for (let y of [-8, 5]) box(-12, y, 24, 4, "#384852");
+            oval(0, -13, 10, 4, "#ffc664", ink);
+          }
+          if (t === 23) {
+            oval(0, 0, 20, 20, "#d9a655");
+            oval(0, 0, 17, 17, "#102735");
+            oval(0, -3, 10, 9, cream);
+            box(-6, 1, 12, 7, cream);
+            for (let x of [-4, 4]) oval(x, -3, 3, 3, ink);
+            for (let j of [-1, 1]) line(-12, 11 * j, 12, -11 * j, cream, 1.6);
+          }
+        });
+      else
+        local(
+          36,
+          44,
+          () => (t >= 10 ? ship(t - 10, colors[0], 0, true) : structure(t, colors[0], -0.45)),
+          t >= 10 ? 0.85 : 0.93,
+        );
+      ctx = c;
+    }
+
+    const proj = 0.72;
+    function screen(p) {
+      return { x: (p.x - cam.x) * cam.z + W / 2, y: (p.y - cam.y) * cam.z * proj + centerY() };
+    }
+    function world(x, y) {
+      return { x: (x - W / 2) / cam.z + cam.x, y: (y - centerY()) / (cam.z * proj) + cam.y };
+    }
+    function resize() {
+      W = innerWidth;
+      H = innerHeight;
+      let d = min(devicePixelRatio, 2);
+      sea.width = W * d;
+      sea.height = H * d;
+      c.scale(d, d);
+    }
+    function mapZoom() {
+      return min((W - 40) / 4700, (H - 195) / 3270, 0.32);
+    }
+    function zoom(v, x = W / 2, y = centerY()) {
+      let p = world(x, y);
+      cam.z = clamp(v, mapZoom(), 3);
+      let q = world(x, y);
+      cam.x += p.x - q.x;
+      cam.y += p.y - q.y;
+    }
+    function overview() {
+      notify("");
+      cam = { x: 2340, y: 2220, z: mapZoom() };
+      followId = null;
+    }
+    function go(i, center = true) {
+      focus = i;
+      followId = null;
+      selection = null;
+      mode = null;
+      tab = island().o ? "Info" : "Bauen";
+      dirty = true;
+      if (center) cam = { x: island().x, y: island().y, z: homeZoom() };
+    }
+    function bar(u, y, w) {
+      if (u.hp < u.max || u.wait) {
+        box(-w / 2, y, w, 5, "#092038");
+        box(
+          -w / 2 + 1,
+          y + 1,
+          (w - 2) * clamp(u.wait ? 1 - u.wait / u.duration : u.hp / u.max, 0, 1),
+          3,
+          u.wait ? "#ffd872" : u.hp / u.max < 0.3 ? "#ff6544" : "#8aee85",
+        );
+      }
+    }
+    function flames(x, y, t) {
+      for (let j = 0; j < 4; j++) {
+        let r = (t * 1.1 + j * 0.25) % 1;
+        oval(
+          x + sin(r * 5) * 5,
+          y - 23 * r,
+          5 - r * 3,
+          7 - r * 4,
+          r > 0.65 ? "#483e3899" : j % 2 ? "#ffda53" : "#ff5818",
+        );
+      }
+    }
+    function drawIsland(I, t) {
+      let { x, y } = screen(I),
+        z = cam.z,
+        col = colors[I.o],
+        sel = focus === I.i;
+      if (x < -330 * z || x > W + 330 * z || y < -270 * z || y > H + 270 * z) return;
+      local(
+        x,
+        y,
+        () => {
+          c.drawImage(terrain(I), -330, -260, 660, 520);
+          if (sel || mode === "target") {
+            c.setLineDash([7, 8]);
+            oval(0, 0, 263, 190, "transparent", sel ? "#ffe097" : col, 2 / z);
+            c.setLineDash([]);
+          }
+          if (z > 0.35) {
+            for (let b of I.b.slice().sort((a, b) => a.y - b.y)) {
+              local(b.x - I.x, (b.y - I.y) * proj, () => {
+                if (selection === b) {
+                  oval(0, 0, 38, 21, "#ffffff22", "#ffdf81", 2);
+                  let R = specs[b.t][5] + 15 * b.lv;
+                  if (R) oval(0, 0, R, R * proj, "#ffdb7b12", "#ffe39d88", 1);
+                }
+                if (b.wait) c.globalAlpha = 0.62;
+                structure(b.t, col, b.a ?? angle(I, b) - 0.3);
+                c.globalAlpha = 1;
+                if (b.hp < b.max * 0.45) flames(5, -14, t);
+                bar(b, b.t ? -54 : -116, 46);
+                if (b.lv > 1) label("★".repeat(b.lv - 1), 0, 19, 12, "#fff3a9");
+              });
+            }
+            if (I.mustered) {
+              for (let g of I.guardians || [])
+                local(g.x - I.x, (g.y - I.y) * proj, () => {
+                  pirate(col, t);
+                  bar(g, -24, 15);
+                });
+            } else
+              for (let j = 0; j < 6; j++) {
+                let a = j * 1.1 + t * 0.12;
+                local(cos(a) * 77, sin(a) * 50, () => pirate(col, t + j), 0.72);
+              }
+            let k = 0;
+            for (let j = 0; j < 6; j++)
+              for (let n = 0; n < I.stock[j] && k < 10; n++, k++) {
+                let a = 0.27 + k * 0.286;
+                local(
+                  cos(a) * 277,
+                  sin(a) * 198 + sin(t * 2 + n + j) * 2,
+                  () => ship(j, col, a + PI / 2, true),
+                  0.86,
+                );
+              }
+          } else {
+            structure(0, col);
+          }
+        },
+        z,
+      );
+      if (z > 0.32 || sel || mode === "target") {
+        let yy = y - 206 * z,
+          sz = z > 0.6 ? 15 : 11,
+          str = names[I.i];
+        c.font = "bold " + sz + "px Georgia";
+        let w = c.measureText(str).width + 38;
+        c.beginPath();
+        c.roundRect(x - w / 2, yy - 14, w, 27, 7);
+        c.fillStyle = "#0c2736ed";
+        c.fill();
+        c.strokeStyle = sel ? "#f6cb76" : col;
+        c.lineWidth = 1.5;
+        c.stroke();
+        oval(x - w / 2 + 12, yy, 4, 4, col);
+        label(str, x + 6, yy + 5, sz, cream, "Georgia");
+      } else oval(x, y, 6, 6, col, ink);
+    }
+    function pirate(col, t) {
+      oval(0, 0, 7, 3, "#08262966");
+      line(-2, -6, -3 + sin(t * 10) * 2, 0, ink, 3);
+      line(2, -6, 3 - sin(t * 10) * 2, 0, ink, 3);
+      box(-4, -11, 8, 7, col);
+      oval(0, -14, 4, 4, "#e8a16c");
+      box(-5, -18, 10, 4, ink);
+      line(4, -6, 10, -15, cream, 2);
+    }
+    const waves = Array.from({ length: 340 }, (_, i) => [Math.random(), Math.random(), Math.random() * 6]);
+    function render() {
+      document.body.classList.toggle("overview", cam.z <= 0.34);
+      document.body.classList.toggle("choosing", mode === "target");
+      let t = G.time,
+        z = cam.z;
+      let f = G.fleets.find((f) => f.id === followId);
+      if (f) {
+        let p = f.stage ? G.isles[f.to] : f.units[0] || f.land[0];
+        if (p) {
+          cam.x = p.x;
+          cam.y = p.y;
+        }
+      }
+      let grad = c.createRadialGradient(W * 0.44, H * 0.46, 0, W * 0.44, H * 0.46, W * 0.76);
+      grad.addColorStop(0, "#159eaf");
+      grad.addColorStop(0.59, "#087796");
+      grad.addColorStop(1, "#054567");
+      c.fillStyle = grad;
+      c.fillRect(0, 0, W, H);
+      for (let [u, v, r] of waves) {
+        let x = (((u * W - cam.x * z * 0.65 + t * 3) % W) + W) % W,
+          y = (((v * H - cam.y * z * 0.45) % H) + H) % H,
+          L = 5 + 3 * r;
+        c.beginPath();
+        c.moveTo(x, y);
+        c.quadraticCurveTo(x + L * 0.3, y - 4, x + L * 0.56, y);
+        c.lineTo(x + L, y - 1);
+        c.strokeStyle = "rgba(177,251,241," + (0.13 + 0.095 * sin(t + r * 15)) + ")";
+        c.lineWidth = 1 + r * 0.28;
+        c.stroke();
+      }
+      for (let f of G.fleets) {
+        let I = G.isles[f.to];
+        if (f.o && I.o) continue;
+        let p = screen(f.units[0] || f.land[0] || I);
+        c.setLineDash([5, 8]);
+        for (let v of f.route) {
+          let q = screen(typeof v === "number" ? I : v);
+          line(p.x, p.y, q.x, q.y, colors[f.o], 2);
+          p = q;
+        }
+        c.setLineDash([]);
+      }
+      for (let I of G.isles) drawIsland(I, t);
+      for (let f of G.fleets)
+        for (let u of [...f.units, ...f.land]) {
+          let p = screen(u);
+          if (p.x < -80 || p.y < -80 || p.x > W + 80 || p.y > H + 80) continue;
+          if (z < 0.34) {
+            oval(p.x, p.y, 3, 3, colors[f.o], ink);
+            continue;
+          }
+          local(
+            p.x,
+            p.y,
+            () => {
+              if (u.foot) pirate(colors[f.o], t + u.x);
+              else ship(u.t, colors[f.o], u.a);
+              if (u.hp < u.max * 0.38 && !u.foot) flames(0, -7, t);
+              bar(u, u.foot ? -24 : -62, u.foot ? 15 : 35);
+            },
+            z,
+          );
+        }
+      for (let s of G.shots) {
+        let r = s.wait / s.duration,
+          p = screen({ x: s.x * r + s.X * (1 - r), y: s.y * r + s.Y * (1 - r) });
+        oval(p.x, p.y - sin(r * PI) * 36 * z, 4 * z, 4 * z, ink, "#ffdf8a", 1);
+      }
+      for (let e of fx) {
+        let p = screen(e),
+          s = e.life / 0.65;
+        if (e.sinking) {
+          let r = e.life / 2.5;
+          c.globalAlpha = r;
+          local(
+            p.x,
+            p.y + 20 * (1 - r) * z,
+            () => ship(e.t, colors[e.owner], e.a, true),
+            z * (0.5 + r * 0.5),
+            1 - r,
+          );
+          c.globalAlpha = 1;
+          continue;
+        }
+        c.globalAlpha = s;
+        for (let j = 0; j < 6; j++)
+          oval(
+            p.x + cos(j) * 18 * (1 - s) * z * e.size,
+            p.y + sin(j) * 18 * (1 - s) * z * e.size,
+            6 * z * e.size,
+            6 * z * e.size,
+            j % 2 ? cream : e.col,
+          );
+        c.globalAlpha = 1;
+      }
+      if (mode === "place" && hover) {
+        let p = screen(hover),
+          v = free(island(), hover),
+          r = specs[blueprint][5];
+        if (r) oval(p.x, p.y, r * z, r * z * 0.72, "#aaf4ff22", "#adfff8");
+        oval(p.x, p.y, 32 * z, 20 * z, v ? "#59ff8299" : "#ff4646cc");
+        local(p.x, p.y, () => structure(blueprint, colors[0]), z);
+      }
+      drawMini();
+    }
+    function drawMini() {
+      ctx = $("mini").getContext("2d");
+      let sx = 388 / 4700,
+        sy = 292 / 4400;
+      box(0, 0, 388, 292, "#09526a");
+      for (let I of G.isles) {
+        let x = I.x * sx,
+          y = I.y * sy;
+        oval(x, y, 15, 10, colors[I.o], I.i === focus ? "#fff" : "#042d42", 2);
+        if (G.time - I.hit < 2) oval(x, y, 20, 15, "transparent", "#ff634a", 3);
+      }
+      for (let f of G.fleets) {
+        let u = f.units[0] || f.land[0];
+        if (u) oval(u.x * sx, u.y * sy, 5, 5, colors[f.o], ink);
+      }
+      let p = world(0, 0);
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#fffde0";
+      ctx.strokeRect(p.x * sx, p.y * sy, (W * sx) / cam.z, (H * sy) / (cam.z * proj));
+      ctx = c;
+    }
+    function btn(a, s, cl = "", disabled = false, title = "") {
+      return (
+        '<button data-a="' +
+        a +
+        '" class="' +
+        cl +
+        '" ' +
+        (disabled ? "disabled" : "") +
+        ' title="' +
+        title +
+        '">' +
+        s +
+        "</button>"
+      );
+    }
+    function cost(p) {
+      return p
+        .slice(0, 3)
+        .map((v, i) => (v ? v + " " + resources[i] : ""))
+        .filter(Boolean)
+        .join(" · ");
+    }
+    function ui() {
+      if (selection && selection.wait === 0 && selection.wasBuilding) {
+        selection.wasBuilding = false;
+        dirty = true;
+      }
+      if (selection && selection.wait > 0) selection.wasBuilding = true;
+      let I = island(),
+        o = I.o,
+        b = I.b[0],
+        a = income(0);
+      for (let k = 0; k < 3; k++)
+        $("r" + k).innerHTML = floor(G.wallet[0][k]) + "<small>+" + a[k] + " / Min.</small>";
+      $("clock").textContent = timeStr(G.time);
+      $("score").textContent = mine(0).length + " / 25";
+      let left =
+        '<div class="row between"><div class="label" style="color:' +
+        colors[o] +
+        '">' +
+        teams[o] +
+        "</div>" +
+        btn("list", "☷", "", "", "Alle Inseln") +
+        "</div><h2>" +
+        names[I.i] +
+        "</h2><small>" +
+        bonus[I.i % 3] +
+        ' · +50 % Ertrag</small><hr><div class="row between">Fort ' +
+        b.lv +
+        "<b>" +
+        Math.ceil(max(0, b.hp)) +
+        " / " +
+        b.max +
+        '</b></div><progress value="' +
+        max(0, b.hp) +
+        '" max="' +
+        b.max +
+        '"></progress><div class="row between"><span>Schiffe</span><b>' +
+        sum(I.stock) +
+        "</b></div>";
+      if (I.queue.length && !o) {
+        let q = I.queue[0];
+        left +=
+          "<hr><small>" +
+          boats[q.t] +
+          " · " +
+          Math.ceil(q.wait) +
+          " s · " +
+          I.queue.length +
+          ' Aufträge</small><progress max="' +
+          q.duration +
+          '" value="' +
+          (q.duration - q.wait) +
+          '"></progress>' +
+          btn("queue", "Aufträge", "wide");
+      }
+      left +=
+        '<div class="row between" style="margin-top:9px">' +
+        btn("prev", "‹") +
+        btn("home", "Zentrieren") +
+        btn("next", "›") +
+        "</div>";
+      set("left", left);
+      let fs = G.fleets.filter((f) => !f.o || !G.isles[f.to].o);
+      set(
+        "right",
+        '<div class="row between"><span class="label">Operationen</span><b>' +
+          fs.length +
+          '</b></div><div id="fleets">' +
+          (fs
+            .map((f) =>
+              btn(
+                "track:" + f.id,
+                "<span>" +
+                  names[f.to] +
+                  "<br><small>" +
+                  (f.stage ? "Gefecht" : f.o ? "Invasion" : G.isles[f.to].o ? "Angriff" : "Verstärkung") +
+                  " · " +
+                  f.units.length +
+                  " Schiffe · " +
+                  f.land.length +
+                  " an Land<br>Fort " +
+                  Math.ceil((max(0, G.isles[f.to].b[0].hp) / G.isles[f.to].b[0].max) * 100) +
+                  " %</small></span>›",
+                "item " + (f.o ? "danger" : ""),
+              ),
+            )
+            .join("") || '<p class="sub">Keine laufenden Gefechte</p>') +
+          '</div><hr><div class="label">Logbuch</div>' +
+          (G.events
+            .slice(0, 3)
+            .map((e) => btn("go:" + e.i, "<small>" + timeStr(e.time) + " · " + e.msg + "</small>", "item"))
+            .join("") ||
+            '<div id="guide">Erobere alle 25 Inseln. Für die Landung brauchst du Transporter.</div>'),
+      );
+      if (selection && !I.b.includes(selection)) {
+        selection = null;
+        dirty = true;
+      }
+      if ((o && tab !== "Info") || (!o && tab === "Info")) {
+        mode = null;
+        selection = null;
+        tab = o ? "Info" : "Bauen";
+        dirty = true;
+      }
+      if (!dirty) return;
+      dirty = false;
+      set(
+        "speeds",
+        [0, 0.5, 1, 2]
+          .map((v) => btn("speed:" + v, v ? v + "×" : "Pause", speed === v ? "active" : ""))
+          .join(""),
+      );
+      let html = "";
+      if (mode === "target")
+        html =
+          '<div class="row between"><b>Zielinsel für ' +
+          names[focus] +
+          " wählen</b>" +
+          btn("cancel", "Abbrechen") +
+          "</div><p>Klicke auf eine Insel oder die Minikarte. Eigene Häfen erhalten Verstärkung.</p>";
+      else if (o)
+        html =
+          '<div class="row between"><h2>' +
+          names[I.i] +
+          "</h2>" +
+          btn("attack", "Flotte entsenden", "gold") +
+          "</div><p>" +
+          teams[o] +
+          " · " +
+          I.b.filter((b) => b.t > 0 && b.t < 4).length +
+          " Geschütze · " +
+          sum(I.stock) +
+          " Schiffe im Hafen</p>";
+      else if (selection) {
+        let b = selection;
+        html =
+          '<div class="row between"><h2>' +
+          types[b.t] +
+          " · Stufe " +
+          b.lv +
+          "</h2>" +
+          btn("cancel", "Schliessen") +
+          "</div><p>" +
+          desc[b.t] +
+          " · " +
+          Math.ceil(b.hp) +
+          " / " +
+          b.max +
+          " LP</p>" +
+          (b.wait
+            ? "Bau läuft"
+            : b.lv === 3
+              ? "Maximale Stufe"
+              : btn("up", "Ausbauen · " + cost(price(b)), "gold")) +
+          (b.t ? " " + btn("sell", "Abreissen") : "");
       } else {
-        get("subtitle").textContent = "Port Fortuna · Mannschaft";
-        get("person").textContent =
-          "Crew und Bilanz · " + aboardCount() + " / " + deckSpots.length;
-        roster();
+        html =
+          "<nav>" +
+          ["Bauen", "Werft", "Flotte", "Reich"]
+            .map((v) => btn("tab:" + v, v, tab === v ? "active" : ""))
+            .join("") +
+          btn("target", "Angriff", "gold") +
+          "</nav>";
+        if (tab === "Bauen" || tab === "Werft") {
+          let ships = tab === "Werft",
+            arr = ships ? boats : types;
+          html +=
+            '<div id="cards">' +
+            arr
+              .map((v, i) =>
+                !ships && !i
+                  ? ""
+                  : btn(
+                      (ships ? "boat:" : "build:") + i,
+                      '<canvas width="72" height="50" data-icon="' +
+                        (ships ? 10 + i : i) +
+                        '"></canvas>' +
+                        v +
+                        "<br><small>" +
+                        (ships ? hull : specs)[i].slice(0, 3).join(" / ") +
+                        "</small>",
+                      mode === "place" && blueprint === i ? "active" : "",
+                      false,
+                      (ships ? detail : desc)[i] +
+                        " · " +
+                        cost((ships ? hull : specs)[i]) +
+                        " · " +
+                        (ships ? hull : specs)[i][3] +
+                        " s",
+                    ),
+              )
+              .join("") +
+            '</div><div class="sub" style="margin-top:6px">' +
+            (mode === "place"
+              ? desc[blueprint] + " · Freien Platz anklicken · Esc zum Abbrechen"
+              : ships && !yard(I)
+                ? "Baue zuerst eine Werft."
+                : "Kosten in Gold / Holz / Rum · " +
+                  (ships ? "Zum Bauen anklicken" : "Gebäude auf der Insel anklicken, um sie auszubauen")) +
+            "</div>";
+        } else if (tab === "Flotte")
+          html +=
+            "<p>" +
+            boats.map((s, i) => s + " <b>" + I.stock[i] + "</b>").join(" · ") +
+            "</p>" +
+            btn("target", "Angreifen oder verstärken", "gold");
+        else
+          html +=
+            "<p>" +
+            teams
+              .slice(0, 5)
+              .map((s, i) => '<span style="color:' + colors[i] + '">' + s + " " + mine(i).length + "</span>")
+              .join(" · ") +
+            "</p>" +
+            btn("list", "Inselverzeichnis");
       }
-      menu.showModal();
+      set("dock", html);
+      document.querySelectorAll("[data-icon]").forEach((e) => icon(e, +e.dataset.icon));
     }
-    function terms(n, i) {
-      return 5 + n.skills[i] * 2 + i;
+    function set(id, html) {
+      let e = $(id);
+      if (e._html !== html) {
+        let s = $("fleets")?.scrollTop;
+        e.innerHTML = html;
+        e._html = html;
+        if (id === "right" && s) $("fleets").scrollTop = s;
+      }
     }
-    function choose(i) {
-      role = i;
-      const n = candidate,
-        j = jobs[i],
-        full = freeSlot(i) < 0;
-      get("roles").replaceChildren();
-      jobs.forEach((job, k) => {
-        const b = document.createElement("button"),
-          stars = document.createElement("em");
-        b.type = "button";
-        b.textContent =
-          job.title + " · " + employees(k).length + "/" + job.slots.length;
-        b.setAttribute("aria-pressed", String(k === i));
-        stars.textContent =
-          "★".repeat(n.skills[k]) + "☆".repeat(5 - n.skills[k]);
-        b.append(stars);
-        b.onclick = () => choose(k);
-        get("roles").append(b);
-      });
-      get("info").textContent = [
-        7 +
-          n.skills[0] +
-          " Holz je Baum in 10 Minuten. Ich suche selbst den nächsten freien Baum.",
-        "Ich bleibe an Bord. Mein Dienst bringt kein Gold ein.",
-        "Ich betreue den Marktstand. Holz verkaufst du selbst mit K. Derzeit bringt dieser Job keine Einnahmen.",
-      ][i];
-      get("deal").style.display = n.hired || full ? "none" : "flex";
-      get("price").value = terms(n, i);
-      get("price").max = 1000;
-      get("reply").textContent = n.hired
-        ? jobs[n.role].title + " · " + n.wage + " Gold/h"
-        : full
-          ? i === 1
-            ? "Alle sieben Plätze auf dem Schiff sind besetzt."
-            : "Alle Arbeitsplätze sind besetzt."
-          : "Mein Stundenlohn liegt bei " + terms(n, i) + " Gold.";
+
+    let blueprint,
+      plan,
+      drag,
+      keys = {},
+      saveKey = "port-fortuna-v1";
+    function dialog(title, body) {
+      modal.innerHTML =
+        '<div class="row between"><h2>' + title + "</h2>" + btn("close", "×") + "</div>" + body;
+      if (!modal.open) modal.showModal();
+      keys = {};
     }
-    get("deal").onsubmit = (e) => {
+    function menu() {
+      dialog(
+        G.end || "Port Fortuna",
+        "<p>" +
+          mine(0).length +
+          " von 25 Inseln · " +
+          timeStr(G.time) +
+          " Spielzeit</p>" +
+          btn("save", "Spiel speichern", "item gold") +
+          btn("load", "Spielstand laden", "item") +
+          btn("auto", "Autosave laden", "item") +
+          btn("help", "Spielanleitung", "item") +
+          btn("new", "Neue Partie", "item") +
+          '<hr><small>Spielstände bleiben in diesem Browser. Autosave jede Minute. Im Menü und im Hintergrund pausiert die Partie.</small><p><a style="color:#ffd978" href="prototyp.html">Zum ursprünglichen Piratenspiel</a></p>',
+      );
+    }
+    function help() {
+      dialog(
+        "Kapitänshandbuch",
+        `<p><b>1. Dein Inselreich</b><br>Erobere alle 25 Inseln. Blau gehört dir. Vier rivalisierende Flotten bauen eigene Reiche auf. Die cremefarbenen Freibeuter verteidigen nur ihre Insel.</p>
+<p><b>2. Angriff</b><br>Wähle «Angriff», dann zum Beispiel Rum Cay. Schicke die erste Flotte mit beiden Transportern los. Deine Schiffe navigieren und feuern selbständig. Jeder Transporter setzt acht Piraten ab und wird dabei verbraucht. Nur die Piraten können das zerstörte Fort besetzen. Ohne Landung ziehen die Schiffe nach Zerstörung des Forts ab.</p>
+<p><b>3. Verteidigung</b><br>Platziere Geschütze nahe der Küste. Fort und Türme schiessen automatisch. Schaluppen, Fregatten und Galeonen im Hafen geben automatisch Deckungsfeuer. Ein Angriff auf einen eigenen Hafen verlegt die Reserve dorthin. Im Logbuch springst du zu Ereignissen, unter Operationen verfolgst du laufende Flotten.</p>
+<p><b>4. Wirtschaft</b><br>Alle Inseln teilen Gold, Holz und Rum. Mine, Sägewerk und Brennerei liefern 52, 42 und 18 pro Minute und Stufe. Der Inselbonus erhöht eine Produktion. Gebäude anklicken zum Ausbau. Währenddessen ruht der Betrieb. Gebäude reparieren sich nach Gefechten selbst.</p>
+<p><b>5. Navigation</b><br>Ziehen oder WASD zum Verschieben, Mausrad zum Zoomen, Leertaste für Pause, M für die Seekarte und Esc zum Abbrechen. Mit den Pfeilen wechselst du zwischen eigenen Inseln.</p>` +
+          btn("close", "Zurück zum Spiel", "gold wide"),
+      );
+    }
+    function save(auto = false) {
+      try {
+        localStorage.setItem(saveKey + (auto ? "-auto" : ""), JSON.stringify({ G, seed }));
+        if (!auto) notify("Spiel gespeichert");
+      } catch {
+        notify("Speichern in diesem Browser nicht möglich");
+      }
+    }
+    function loadGame(auto) {
+      try {
+        let r = JSON.parse(localStorage.getItem(saveKey + (auto ? "-auto" : "")));
+        if (!r?.G?.isles) throw Error();
+        G = r.G;
+        seed = r.seed;
+        resetView();
+        speed = 1;
+        modal.close();
+        notify("Spielstand geladen");
+      } catch {
+        modal.close();
+        notify("Kein lesbarer Spielstand vorhanden");
+      }
+    }
+    function order(A, B) {
+      if (!A || A === B || A.o !== 0) {
+        notify("Wähle eine andere Zielinsel");
+        return;
+      }
+      plan = { a: A.i, b: B.i, n: A.stock.slice() };
+      orderUI();
+    }
+    function orderUI() {
+      let A = G.isles[plan.a],
+        B = G.isles[plan.b],
+        n = plan.n;
+      dialog(
+        (B.o ? "Angriff auf " : "Verstärkung für ") + names[B.i],
+        '<p>Von <select style="background:#16384a" id="origin">' +
+          mine(0)
+            .filter((I) => I !== B)
+            .map(
+              (I) =>
+                '<option value="' +
+                I.i +
+                '" ' +
+                (A === I ? "selected" : "") +
+                ">" +
+                names[I.i] +
+                " (" +
+                sum(I.stock) +
+                ")</option>",
+            )
+            .join("") +
+          "</select></p>" +
+          boats
+            .map(
+              (v, i) =>
+                '<div class="shiprow"><span>' +
+                v +
+                " · " +
+                A.stock[i] +
+                "<br><small>" +
+                detail[i] +
+                "</small></span>" +
+                btn("minus:" + i, "−", "", !n[i]) +
+                "<center>" +
+                n[i] +
+                "</center>" +
+                btn("plus:" + i, "+", "", n[i] >= A.stock[i]) +
+                "</div>",
+            )
+            .join("") +
+          '<hr><div class="row between">' +
+          btn("none", "Keine") +
+          btn("all", "Alle") +
+          btn("send", sum(n) + " Schiffe entsenden", "gold", !sum(n)) +
+          '</div><p class="sub">' +
+          (B.o && !n[3]
+            ? "Ohne Transporter ist keine Eroberung möglich."
+            : "Die Flotte handelt selbständig. Während der Planung pausiert die Zeit.") +
+          "</p>",
+      );
+      $("origin").onchange = (e) => order(G.isles[+e.target.value], B);
+    }
+    function choose(I) {
+      if (mode === "target") {
+        order(island(), I);
+        return;
+      }
+      go(I.i);
+    }
+    function act(str) {
+      let [a, k] = str.split(":"),
+        i = +k,
+        I = island();
+      dirty = true;
+      switch (a) {
+        case "speed":
+          if (G.end) {
+            menu();
+            break;
+          }
+          speed = i;
+          if (i) lastSpeed = i;
+          break;
+        case "close":
+          modal.close();
+          break;
+        case "help":
+          help();
+          break;
+        case "menu":
+          menu();
+          break;
+        case "new":
+          dialog(
+            "Neue Partie",
+            "<p>Die laufende Partie wird ersetzt. Gespeicherte Spielstände bleiben erhalten, bis du sie überschreibst.</p>" +
+              [0.65, 1, 1.5]
+                .map((v, j) => btn("start:" + v, ["Entspannt", "Normal", "Schwer"][j], "item"))
+                .join(""),
+          );
+          break;
+        case "start":
+          modal.close();
+          start(i);
+          break;
+        case "save":
+          save();
+          modal.close();
+          break;
+        case "auto":
+        case "load":
+          loadGame(a === "auto");
+          break;
+        case "list":
+          dialog(
+            "Inselverzeichnis",
+            G.isles
+              .slice()
+              .sort((a, b) => a.o - b.o)
+              .map((J) =>
+                btn(
+                  "go:" + J.i,
+                  '<span style="color:' +
+                    colors[J.o] +
+                    '">' +
+                    names[J.i] +
+                    "</span><small>" +
+                    bonus[J.i % 3] +
+                    " · " +
+                    sum(J.stock) +
+                    " Schiffe</small>",
+                  "item",
+                ),
+              )
+              .join(""),
+          );
+          break;
+        case "go":
+          modal.close();
+          go(i);
+          break;
+        case "next":
+        case "prev": {
+          let list = mine(0);
+          if (list.length)
+            go(list[(list.indexOf(I) + list.length + (a === "next" ? 1 : -1)) % list.length].i);
+          break;
+        }
+        case "home":
+          go(focus);
+          break;
+        case "in":
+        case "out":
+          zoom(cam.z * (a === "in" ? 1.3 : 0.77));
+          break;
+        case "world":
+          if (cam.z < 0.4) go(focus);
+          else {
+            mode = null;
+            overview();
+          }
+          break;
+        case "track": {
+          let f = G.fleets.find((f) => f.id === i);
+          if (f) {
+            go(f.to);
+            followId = i;
+          }
+          break;
+        }
+        case "cancel":
+          if (mode === "target") go(focus);
+          selection = null;
+          mode = null;
+          break;
+        case "tab":
+          tab = k;
+          selection = null;
+          mode = null;
+          break;
+        case "build":
+          followId = null;
+          if (i === 7 && I.b.some((b) => b.t === 7)) {
+            notify("Eine Werft pro Insel. Klicke sie zum Ausbauen an.");
+            break;
+          }
+          if (!afford(0, specs[i])) notify("Zu wenig Vorräte · " + cost(specs[i]));
+          else {
+            blueprint = i;
+            mode = "place";
+            if (cam.z < 0.45) cam = { x: I.x, y: I.y, z: homeZoom() };
+            notify(types[i] + " auf " + names[I.i] + " platzieren");
+          }
+          break;
+        case "queue":
+          dialog(
+            "Bauaufträge",
+            I.queue
+              .map((q, j) =>
+                btn(
+                  "drop:" + j,
+                  boats[q.t] + " · " + Math.ceil(q.wait) + " s <small>Stornieren</small>",
+                  "item",
+                ),
+              )
+              .join("") + "<p>Beim Stornieren erhältst du die Baukosten zurück.</p>",
+          );
+          break;
+        case "drop":
+          if (!I.o && I.queue[i]) {
+            let q = I.queue.splice(i, 1)[0];
+            G.wallet[0].forEach((v, j) => (G.wallet[0][j] += hull[q.t][j]));
+            modal.close();
+          }
+          break;
+        case "boat":
+          if (I.o || !enqueue(I, i))
+            notify(
+              !yard(I)
+                ? "Baue eine Werft"
+                : I.queue.length >= 20
+                  ? "Warteschlange voll"
+                  : "Zu wenig Vorräte · " + cost(hull[i]),
+            );
+          else notify(boats[i] + " in Auftrag gegeben");
+          break;
+        case "up":
+          if (!I.o && selection) {
+            if (!afford(0, price(selection))) notify("Zu wenig Vorräte");
+            else upgrade(I, selection);
+          }
+          break;
+        case "sell":
+          if (selection.t === 7 && I.queue.length) {
+            notify("Zuerst die Bauaufträge abschliessen oder stornieren.");
+            break;
+          }
+          dialog(
+            "Gebäude abreissen?",
+            "<p>Du erhältst die Hälfte der ursprünglichen Baukosten zurück.</p>" +
+              btn("demolish", "Abreissen", "danger"),
+          );
+          break;
+        case "demolish":
+          if (selection?.t && I.b.includes(selection) && !I.o) {
+            I.b.splice(I.b.indexOf(selection), 1);
+            G.wallet[0].forEach((v, j) => (G.wallet[0][j] += specs[selection.t][j] / 2));
+            selection = null;
+          }
+          modal.close();
+          break;
+        case "target":
+          mode = "target";
+          overview();
+          break;
+        case "attack":
+          order(
+            nearest(
+              mine(0).filter((J) => sum(J.stock)),
+              I,
+            ) || mine(0)[0],
+            I,
+          );
+          break;
+        case "all":
+        case "none":
+          plan.n = G.isles[plan.a].stock.map((v) => (a === "all" ? v : 0));
+          orderUI();
+          break;
+        case "plus":
+        case "minus":
+          plan.n[i] += a === "plus" ? 1 : -1;
+          orderUI();
+          break;
+        case "send": {
+          let A = G.isles[plan.a],
+            B = G.isles[plan.b];
+          modal.close();
+          let f = launch(A, B, plan.n);
+          go(B.i);
+          if (f) followId = f.id;
+          break;
+        }
+      }
+      ui();
+    }
+    document.addEventListener("click", (e) => {
+      let b = e.target.closest("[data-a]");
+      if (b) act(b.dataset.a);
+    });
+    sea.onwheel = (e) => {
       e.preventDefault();
-      const n = candidate,
-        price = Number(get("price").value);
-      if (
-        !menu.open ||
-        !n ||
-        n.child ||
-        n.hired ||
-        aboard ||
-        !Number.isSafeInteger(price) ||
-        price <= 0 ||
-        price > 1000
-      )
-        return;
-      const slot = freeSlot(role);
-      if (slot < 0) {
-        choose(role);
+      followId = null;
+      zoom(cam.z * Math.exp(-e.deltaY * 0.0015), e.clientX, e.clientY);
+    };
+    sea.onpointerdown = (e) => {
+      if (e.button) return;
+      drag = { x: e.clientX, y: e.clientY, X: cam.x, Y: cam.y };
+      sea.setPointerCapture(e.pointerId);
+    };
+    sea.onpointermove = (e) => {
+      hover = world(e.clientX, e.clientY);
+      if (!drag) return;
+      let dx = e.clientX - drag.x,
+        dy = e.clientY - drag.y;
+      if (hypot(dx, dy) > 5) drag.moved = true;
+      if (drag.moved) {
+        followId = null;
+        cam.x = drag.X - dx / cam.z;
+        cam.y = drag.Y - dy / (cam.z * proj);
+      }
+    };
+    sea.onpointercancel = () => (drag = null);
+    sea.onpointerup = (e) => {
+      if (!drag || drag.moved) {
+        drag = null;
         return;
       }
-      if (price < terms(n, role) - 1) {
-        get("reply").textContent =
-          "Das ist mir zu wenig. Für " +
-          (terms(n, role) - 1) +
-          " Gold pro Stunde bin ich dabei.";
+      drag = null;
+      let p = world(e.clientX, e.clientY),
+        I = nearest(G.isles, p);
+      let tag = G.isles.find((J) => {
+        let h = screen(J);
+        return Math.abs(e.clientX - h.x) < 58 && Math.abs(e.clientY - h.y + 206 * cam.z) < 14;
+      });
+      if (tag && mode !== "place") {
+        choose(tag);
         return;
       }
-      hire(n, role, price);
-      refresh();
-      saveGame();
-      menu.close();
-      reward(
-        n.name + " · " + price + " Gold/h",
-        n.actor.position.x,
-        n.actor.position.z,
+      if (mode === "place") {
+        if (!island().o && build(island(), blueprint, p)) {
+          mode = null;
+          notify("Bau begonnen");
+        } else notify("Freien Platz auf " + names[focus] + " wählen");
+        dirty = true;
+        return;
+      }
+      if (dist(p, I) > max(305, 18 / cam.z)) {
+        if (mode !== "target") act("cancel");
+        return;
+      }
+      if (I.i === focus && cam.z > 0.4 && !I.o && mode !== "target") {
+        let q = { x: p.x, y: p.y + 24 },
+          b = nearest(I.b, q);
+        if (b && dist(b, q) < (b.t ? 42 : 68)) {
+          selection = b;
+          dirty = true;
+          ui();
+          return;
+        }
+      }
+      choose(I);
+    };
+    sea.oncontextmenu = (e) => {
+      e.preventDefault();
+      act("cancel");
+    };
+    $("mini").onpointerdown = (e) => {
+      let r = $("mini").getBoundingClientRect();
+      choose(
+        nearest(G.isles, {
+          x: ((e.clientX - r.left) / r.width) * 4700,
+          y: ((e.clientY - r.top) / r.height) * 4400,
+        }),
       );
     };
-    function hire(n, role, price, preferred) {
-      const slot = freeSlot(role),
-        [x, z] = jobs[role].slots[slot];
-      Object.assign(n, {
-        hired: true,
-        ready: false,
-        wage: price,
-        worked: 0,
-        role,
-        slot,
-        job: nearest(x, z),
-        workplace: { x, z },
-        wait: 0,
-        route: [],
-        time: 0,
-      });
-      if (role === 0) {
-        findTree(n, preferred);
-        beam(n.cargo, [-0.75, 0, 0], [0.75, 0, 0], 0.228, wood);
-        beam(n.tool, [0, 0, -0.2], [0, 0, 0.77], 0.048, wood);
-        box(n.tool, 0, 0.05, 0.65, 0.14, 0.42, 0.28, 0xbfcbd4);
-      } else {
-        box(n.cargo, 0, 0, 0.12, 0.81, 0.75, 0.69, 0xb9682d);
-        for (let i of [-1, 1])
-          box(n.cargo, i * 0.29, 0, 0.12, 0.085, 0.78, 0.71, cream);
-        if (role === 1 && slot % 2 === 0) {
-          cyl(n.tool, 0, 0, 0.1, 0.1, 0.24, wood);
-          cyl(n.tool, 0, 0.11, 0.1, 0.111, 0.04, cream);
-        } else {
-          beam(n.tool, [0, 0.85, 0], [0, -0.66, 0.38], 0.039, wood);
-          box(n.tool, 0, -0.67, 0.4, 0.59, 0.16, 0.21, cream);
-        }
+    modal.addEventListener("close", () => {
+      if (mode === "target") {
+        go(focus);
+        ui();
       }
-    }
-    get("close").onclick = () => menu.close();
-    get("hire").onclick = () => openDialog(null);
-    refresh();
-    function animateCrew(npc, walk, carry, tool, stroke) {
-      npc.cargo.visible = carry;
-      npc.tool.visible = tool;
-      const [l, a, r, b] = npc.joints;
-      l.rotation.x = walk;
-      r.rotation.x = -walk;
-      a.rotation.x = carry ? -1.46 : -walk;
-      b.rotation.x = carry ? -1.46 : tool ? stroke : walk;
-    }
-    const rewards = [];
-    function staffLabels() {
-      const placed = [];
-      const centre = ship.position.clone().project(cam);
-      const offset = 37 + (2.4 * innerHeight) / (cam.top - cam.bottom);
-      for (const n of residents) {
-        if (!n.hired) {
-          n.tag?.remove();
-          n.tag = null;
-          continue;
-        }
-        if (!n.tag) {
-          n.tag = document.createElement("span");
-          n.tag.style.cssText =
-            "position:absolute;pointer-events:none;background:#052736df;border:1px solid #58e9dd;color:#d1fff8;font:bold 11px system-ui;padding:2px 5px;border-radius:8px;transform:translate(-50%,-100%)";
-          document.body.append(n.tag);
-        }
-        const p = n.actor.getWorldPosition(vec());
-        p.y += 1.98;
-        p.project(cam);
-        n.tag.hidden = aboard || inside || abs(p.x) > 1 || abs(p.y) > 1;
-        if (n.tag.hidden) continue;
-        n.tag.textContent = n.name;
-        let x = ((p.x + 1) * innerWidth) / 2,
-          y = ((1 - p.y) * innerHeight) / 2;
-        if (n.actor.parent === ship) {
-          const right = n.slot % 2;
-          x = (centre.x + 1) * innerWidth * 0.5 + (right ? offset : -offset);
-          y =
-            (1 - centre.y) * innerHeight * 0.5 +
-            (Math.floor(n.slot / 2) - 2) * 22;
-        }
-        while (placed.some(([u, v]) => abs(u - x) < 59 && abs(v - y) < 19))
-          y -= 19;
-        placed.push([x, y]);
-        n.tag.style.left = x + "px";
-        n.tag.style.top = y + "px";
-      }
-    }
-    function reward(label, x, z) {
-      const badge = document.createElement("div");
-      badge.style.cssText =
-        "position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#082b3bde;color:#ffda85;padding:5px 10px;border-radius:16px;font:bold 14px system-ui";
-      badge.textContent = label;
-      document.body.append(badge);
-      rewards.push({ badge, point: vec(x, 2.55, z), born: t });
-    }
-    function showRewards() {
-      for (let i = rewards.length - 1; i >= 0; i--) {
-        const { badge, point, born } = rewards[i],
-          age = t - born;
-        if (age > 1.65) {
-          badge.remove();
-          rewards.splice(i, 1);
-          continue;
-        }
-        const p = point.clone().project(cam);
-        badge.style.left = (p.x + 1) * innerWidth * 0.5 + "px";
-        badge.style.top = (1 - p.y) * innerHeight * 0.5 - age * 18 + "px";
-        badge.style.opacity = clamp(2.65 - 1.6 * age);
-      }
-    }
-    const FELL_SECONDS = 600,
-      REGROW_MS = 10 * 3600000,
-      UNIT_PRICE = 4;
-    const saveKey = "port-fortuna-economy-v1";
-    let lastCheck = 0,
-      nextSave = 0,
-      treasureTime = 0,
-      saveError = false;
-    const chest = group(scene, -37, ground(-37, 1), 1);
-    box(chest, 0, 0.41, 0, 1.48, 0.82, 0.86, wood);
-    const lid = group(chest, 0, 0.83, -0.43);
-    box(lid, 0, 0.16, 0.43, 1.5, 0.33, 0.9, 0xd37726);
-    for (const s of [-0.46, 0.46]) {
-      box(chest, s, 0.41, 0, 0.122, 0.86, 0.92, gold);
-      box(lid, s, 0.16, 0.43, 0.13, 0.37, 0.94, gold);
-    }
-    box(chest, 0, 0.72, 0.48, 0.28, 0.33, 0.12, gold);
-    function nowAt(x, z, range) {
-      return (
-        !aboard &&
-        !swimming &&
-        hypot(pirate.position.x - x, pirate.position.z - z) < range
-      );
-    }
-    function marketNear() {
-      return nowAt(-6, 1, 4);
-    }
-    function loot() {
-      if (!nowAt(-37, 1, 2.5) || Date.now() < treasureTime) return;
-      treasureTime = Date.now() + 3600000;
-      money += 120;
-      reward("+120 Gold", -37, 1);
-      refresh();
-      saveGame();
-    }
-    function sell(count, rate = UNIT_PRICE) {
-      const qty = min(logs, Math.floor(count));
-      if (qty < 1) return;
-      logs -= qty;
-      money += qty * rate;
-      refresh();
-      return qty * rate;
-    }
-    function trade() {
-      if (!marketNear()) return;
-      if (!menu.open) openDialog(null);
-      get("subtitle").textContent = "Port Fortuna · Marktplatz";
-      get("person").textContent = "Holz verkaufen";
-      get("roster").innerHTML =
-        "<article>" +
-        logs +
-        " Holz im Lager · " +
-        UNIT_PRICE +
-        " Gold pro Holz</article>";
-      for (const amount of [...new Set([1, min(10, logs), logs])]) {
-        if (amount < 1 || amount > logs) continue;
-        const button = document.createElement("button");
-        button.style.margin = "4px";
-        button.textContent =
-          amount + " Holz für " + amount * UNIT_PRICE + " Gold";
-        button.onclick = () => {
-          const sum = sell(amount);
-          saveGame();
-          trade();
-          get("reply").textContent = "Verkauft · +" + sum + " Gold";
-        };
-        get("roster").append(button);
-      }
-      get("reply").textContent = logs
-        ? "Du erhältst den Erlös sofort."
-        : "Das Lager ist leer. Holzfäller liefern nach zehn Minuten pro Baum.";
-    }
-    function timeLabel(s) {
-      s = max(0, Math.ceil(s));
-      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
-    }
-    function hourly() {
-      return residents.reduce((sum, n) => sum + (n.hired ? n.wage : 0), 0);
-    }
-    function release(n) {
-      if (n.tree) n.tree.taken = null;
-      if (n.actor.parent === ship) {
-        scene.add(n.actor);
-        n.actor.position.set(10, 0.66, 0);
-      }
-      n.actor.scale.setScalar(0.97);
-      n.tool.clear();
-      n.cargo.clear();
-      animateCrew(n, 0, false, false, 0);
-      Object.assign(n, {
-        hired: false,
-        role: null,
-        slot: null,
-        wage: 0,
-        tree: null,
-        ready: false,
-        time: 0,
-        wait: 0,
-        route: [],
-      });
-      refresh();
-      saveGame();
-    }
-    const HOUR = 3600;
-    function pay(n, dt) {
-      // Keep a full unpaid hour pending. Only this worker pauses if gold runs out.
-      if (n.worked < HOUR) n.worked += dt;
-      while (n.worked >= HOUR - 1e-8) {
-        if (money < n.wage) {
-          n.worked = HOUR;
-          return false;
-        }
-        n.worked = max(0, n.worked - HOUR);
-        money -= n.wage;
-        refresh();
-        saveGame();
-      }
-      return true;
-    }
-    function economyPanel() {
-      const cost = hourly(),
-        area = document.createElement("section");
-      area.className = "forecast";
-      area.innerHTML =
-        "<small>Schätzung für die nächste Spielstunde</small>" +
-        "<div>Automatische Einnahmen <b>0 Gold</b></div>" +
-        "<div>Stundenlöhne <b>−" +
-        cost +
-        " Gold</b></div>" +
-        '<div class="total">Saldo <b style="color:' +
-        (cost ? "#ffad83" : "#91f9d0") +
-        '">' +
-        (cost ? "−" + cost : "0") +
-        " Gold</b></div>" +
-        "<p>" +
-        logs +
-        " Holz im Lager. Eigene Verkäufe und Beute sind in der Schätzung nicht enthalten.</p>";
-      if (money < cost)
-        area.innerHTML +=
-          '<p style="color:#ffad83">Bei fehlendem Gold pausiert die betroffene Person bis zur Zahlung.</p>';
-      return area;
-    }
-    function roster() {
-      const area = get("roster");
-      area.append(economyPanel());
-      const total = hourly();
-      get("subtitle").textContent =
-        "Mannschaft · " + total + " Gold pro Stunde";
-      for (const n of residents.filter((p) => p.hired)) {
-        const row = document.createElement("article"),
-          line = document.createElement("div");
-        line.textContent =
-          n.name + " · " + jobs[n.role].title + " · " + n.wage + " Gold/h";
-        const detail = document.createElement("p");
-        const status = !n.ready
-          ? "Auf dem Weg"
-          : n.role === 0
-            ? "Baum fällt in " + timeLabel(FELL_SECONDS - n.time)
-            : n.role === 1
-              ? "An Bord"
-              : "Am Marktstand";
-        detail.textContent =
-          n.worked >= HOUR
-            ? "Lohn ausstehend · Arbeit pausiert"
-            : status + " · Lohn in " + timeLabel(HOUR - n.worked) + " Min.";
-        const end = document.createElement("button");
-        end.textContent = "Entlassen";
-        end.disabled = aboard;
-        end.onclick = () => {
-          if (end.textContent === "Bestätigen") {
-            release(n);
-            menu.close();
-            openDialog(null);
-          } else end.textContent = "Bestätigen";
-        };
-        row.append(line, detail, end);
-        area.append(row);
-      }
-      get("reply").textContent =
-        (saveError ? "Speichern im Browser nicht möglich. " : "") +
-        "Der Lohn wird nach jeder vollen Spielstunde pro Person abgezogen. Holz verkaufst du selbst mit K am Marktstand. Bei der Ruine westlich des Hafens liegt eine Truhe.";
-    }
-    // A stump keeps the small trunk collision. A tree can have only one active cutter.
-    function setGrowth(tree, deadline) {
-      tree.until = deadline;
-      tree.trunk.visible = tree.crown.visible = !deadline;
-      tree.stump.visible = !!deadline;
-    }
-    function regrow(now) {
-      for (const tree of forest)
-        if (tree.until && tree.until <= now) setGrowth(tree, 0);
-      lid.rotation.x = now < treasureTime ? -1.18 : 0;
-    }
-    function findTree(n, preferred) {
-      const p = n.actor.position,
-        start = nearest(p.x, p.z);
-      const trees = forest.filter((tree) => !tree.until && !tree.taken);
-      const dist = (tree) =>
-        tree === preferred ? -1 : hypot(tree.x - p.x, tree.z - p.z);
-      trees.sort((a, b) => dist(a) - dist(b));
-      for (const tree of trees) {
-        const { x, z } = tree;
-        const options = [];
-        for (let i = Math.floor(x * 2) - 3; i <= x * 2 + 3; i++)
-          for (let j = Math.floor(z * 2) - 3; j <= z * 2 + 3; j++) {
-            const node = nodeAt(i, j);
-            if (!node) continue;
-            const d = hypot(node.x - x, node.z - z);
-            if (d >= 0.74 && d <= 1.22) options.push(node);
-          }
-        options.sort(
-          (a, b) => hypot(p.x - a.x, p.z - a.z) - hypot(p.x - b.x, p.z - b.z),
-        );
-        for (let node of options) {
-          const way = route(start, node);
-          if (!way.length) continue;
-          tree.taken = n;
-          n.tree = tree;
-          n.job = n.workplace = node;
-          n.route = way;
-          n.ready = false;
-          n.wait = 0;
-          return true;
-        }
-      }
-      n.wait = 5;
-      return false;
-    }
-    function chop(n, dt) {
-      n.time += dt;
-      const tree = n.tree,
-        p = n.actor.position;
-      n.actor.rotation.y = atan2(tree.x - p.x, tree.z - p.z);
-      animateCrew(n, 0, false, true, -0.62 - 0.92 * sin(t * 5));
-      if (n.time < FELL_SECONDS) return;
-      const quantity = 7 + n.skills[0];
-      logs += quantity;
-      reward("+" + quantity + " Holz", tree.x, tree.z);
-      setGrowth(tree, Date.now() + REGROW_MS);
-      tree.taken = null;
-      n.tree = null;
-      n.time = 0;
-      n.ready = false;
-      animateCrew(n, 0, false, false, 0);
-      findTree(n);
-      refresh();
-      saveGame();
-    }
-    function deck(n) {
-      const m = n.actor;
-      if (m.parent !== ship) ship.add(m);
-      const [x, z] = deckSpots[n.slot];
-      m.scale.setScalar(0.79);
-      m.position.set(
-        x,
-        1.14 + 0.45 * (z / 3.5) ** 4 + 0.019 * sin(t * 4 + n.slot),
-        z,
-      );
-      m.rotation.y = (x > 0 ? -1 : 1) * (1.47 + 0.17 * sin(t + n.slot));
-      const mug = n.slot % 2 === 0;
-      animateCrew(
-        n,
-        0,
-        false,
-        true,
-        mug
-          ? -1.15 - 0.94 * Math.max(0, sin(t * 1.4 + n.slot))
-          : -0.35 + 0.31 * sin(t * 4 + n.slot),
-      );
-    }
-    function saveGame() {
-      try {
-        localStorage.setItem(
-          saveKey,
-          JSON.stringify({
-            money,
-            logs,
-            treasureTime,
-            regrowth: forest.map((tree) => tree.until),
-            staff: residents
-              .filter((n) => n.hired)
-              .map((n) => ({
-                name: n.name,
-                role: n.role,
-                wage: n.wage,
-                worked: n.worked,
-                time: n.time,
-                tree: forest.indexOf(n.tree),
-                x: n.actor.position.x,
-                z: n.actor.position.z,
-                ready: n.ready,
-              })),
-          }),
-        );
-      } catch {
-        saveError = true;
-      }
-    }
-    function restore() {
-      try {
-        const s = JSON.parse(localStorage.getItem(saveKey));
-        if (!s) return;
-        money = s.money;
-        logs = s.logs;
-        treasureTime = s.treasureTime;
-        forest.forEach((tree, i) => setGrowth(tree, s.regrowth[i] || 0));
-        regrow(Date.now());
-        for (const entry of s.staff) {
-          const n = residents.find((p) => p.name === entry.name);
-          if (
-            !n ||
-            n.child ||
-            n.hired ||
-            !jobs[entry.role] ||
-            freeSlot(entry.role) < 0
-          )
-            continue;
-          if (entry.role !== 1 && walkable(entry.x, entry.z))
-            n.actor.position.set(entry.x, ground(entry.x, entry.z), entry.z);
-          hire(n, entry.role, entry.wage, forest[entry.tree]);
-          n.worked = entry.worked ?? 0;
-          if (entry.role === 1 && entry.ready) n.ready = true;
-          if (entry.role !== 0 || n.tree === forest[entry.tree])
-            n.time = entry.time;
-        }
-        refresh();
-      } catch {
-        saveError = true;
-      }
-    }
-    addEventListener("pagehide", saveGame);
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) saveGame();
-      else regrow(Date.now());
     });
-    function work(dt) {
-      blades.rotation.z -= dt * 0.59;
-      beacon.rotation.y += dt * 1.8;
-      if (t >= lastCheck) {
-        lastCheck = t + 1;
-        regrow(Date.now());
-        refresh();
+    onkeydown = (e) => {
+      if (modal.open) return;
+      keys[e.code] = true;
+      if (e.repeat) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        act("speed:" + (speed ? 0 : lastSpeed));
       }
-      for (const n of residents) {
-        if (!n.hired) {
-          stroll(n, dt);
-          continue;
+      if (e.code === "KeyM") act("world");
+      if (e.code === "Escape") act("cancel");
+    };
+    onkeyup = (e) => (keys[e.code] = false);
+    onblur = () => (keys = {});
+    onresize = resize;
+    resize();
+    start();
+    icon($("crest"), 23);
+    $("goods").innerHTML = resources
+      .map(
+        (v, i) =>
+          '<div class="res" title="' +
+          v +
+          '"><canvas width="44" height="44"></canvas><span id="r' +
+          i +
+          '"></span></div>',
+      )
+      .join("");
+    document.querySelectorAll("#goods canvas").forEach((e, i) => icon(e, 20 + i));
+    ui();
+    let prevTime = performance.now(),
+      acc = 0,
+      lastUI = 0,
+      autosave = 0;
+    function frame(now) {
+      let dt = min(0.2, (now - prevTime) / 1000);
+      prevTime = now;
+      if (!modal.open && !document.hidden) {
+        let x = +!!keys.KeyD - +!!keys.KeyA,
+          y = +!!keys.KeyS - +!!keys.KeyW;
+        if (x || y) {
+          followId = null;
+          cam.x += (x * dt * 500) / cam.z;
+          cam.y += (y * dt * 500) / cam.z;
         }
-        if (!pay(n, dt)) {
-          animateCrew(n, 0, false, false, 0);
-          continue;
+        cam.x = clamp(cam.x, 0, 4700);
+        cam.y = clamp(cam.y, 0, 4400);
+        acc += speed * dt;
+        while (acc >= 0.05) {
+          tick(0.05);
+          acc -= 0.05;
         }
-        if (n.role === 0 && !n.tree) {
-          n.wait -= dt;
-          if (n.wait <= 0) findTree(n);
-          continue;
+        if (speed && !G.end && (autosave += dt) > 60) {
+          save(true);
+          autosave = 0;
         }
-        if (!n.ready) stroll(n, dt);
-        if (!n.ready) continue;
-        if (n.role === 0) chop(n, dt);
-        else if (n.role === 1) deck(n);
-        else {
-          const p = n.workplace;
-          n.actor.position.set(p.x, 0.66, p.z + 0.36 * sin(t * 1.5) ** 2);
-          n.actor.rotation.y = sin(t * 0.9) > 0 ? 0 : PI;
-          animateCrew(
-            n,
-            0.22 * sin(t * 5),
-            logs > 0 && sin(t * 0.9) > 0,
-            false,
-            0,
-          );
+        if (dirty || now - lastUI > 350) {
+          ui();
+          lastUI = now;
         }
+        render();
       }
-      if (t >= nextSave) {
-        nextSave = t + 5;
-        saveGame();
-      }
-    }
-    // Two neighbourhood games of catch. The ball travels between the moving children.
-    const games = [
-      [16, 17],
-      [20, 21],
-    ].map(([a, b]) => ({
-      a: residents[a],
-      b: residents[b],
-      ball: oval(scene, 0, 0, 0, 0.165, 0.165, 0.165, 0xffc336),
-    }));
-    function playCatch() {
-      for (let { a, b, ball } of games) {
-        const u = (t * 0.72) % 2,
-          phase = u < 1 ? u : 2 - u;
-        ball.position.lerpVectors(a.actor.position, b.actor.position, phase);
-        ball.position.y += 0.71 + 3.9 * phase * (1 - phase);
-        a.joints[1].rotation.x = -0.5 - 1.7 * max(0, 1 - 4 * phase);
-        b.joints[3].rotation.x = -0.5 - 1.7 * max(0, 4 * phase - 3);
-      }
-    }
-    restore();
-    const visiblePeople = [pirate, ...residents.map((n) => n.actor)];
-    const timer = new T.Clock();
-    function frame() {
-      const elapsed = timer.getDelta(),
-        dt = min(0.1, elapsed);
-      if (menu.open || document.hidden) {
-        requestAnimationFrame(frame);
-        return;
-      }
-      clock.value = t += min(elapsed, 1);
-      work(min(elapsed, 1));
-      playCatch();
-      move(dt);
-      ship.position.y = 0.064 * sin(t * 2);
-      ship.rotation.z = 0.029 * sin(t * 1.72) - rudder * speed * 0.009;
-      ship.rotation.x = 0.012 * cos(t * 1.8);
-      smoke.forEach((m, i) => {
-        const u = (t * 0.33 + i / 9) % 1;
-        m.position.set(-4.33 + u * u * 1.32, 5.58 + u * 2.1, -8.18 + u * 0.28);
-        m.scale.setScalar(0.14 + 0.39 * u);
-        m.material.opacity = 0.38 * (1 - u);
-      });
-      for (let f of flags) {
-        let p = f.geometry.attributes.position;
-        for (let i = 0; i < p.count; i++) {
-          let x = p.getX(i);
-          p.setZ(i, x * 0.14 * sin(x * 5 - t * 6));
-        }
-        p.needsUpdate = true;
-      }
-      for (let s of sails) {
-        s.material.opacity = aboardCount() ? (aboard ? 0.62 : 0.34) : 1;
-        s.scale.z = 1 + 0.023 * sin(t * 3) + 0.012 * abs(speed);
-      }
-      leaves.forEach((l, i) => {
-        let alpha = 1;
-        for (let who of visiblePeople) {
-          if (!who.visible || who.parent !== scene) continue;
-          const dx = l.position.x - who.position.x,
-            dz =
-              l.position.z -
-              who.position.z -
-              (l.position.y - who.position.y - 1) * 0.65;
-          alpha = min(alpha, clamp((hypot(dx, dz) - 1.1) * 0.93, 0.2, 1));
-        }
-        l.children[0].material.opacity = alpha;
-        l.children[0].material.depthWrite = alpha > 0.95;
-        l.rotation.z = 0.046 * sin(t * 1.87 + i);
-        l.rotation.y = 0.048 * cos(t + i);
-      });
-      const target = aboard ? ship.position : pirate.position;
-      focus.lerp(
-        vec(target.x + (aboard ? 0 : 1.45), 0, target.z),
-        1 - Math.exp(-dt * 7),
-      );
-      camZoom +=
-        ((aboard ? 1.34 : 1) * zoom - camZoom) * (1 - Math.exp(-dt * 6));
-      let h = max(11.5, (16 * innerHeight) / innerWidth) * camZoom,
-        w = (h * innerWidth) / innerHeight;
-      if (inside) {
-        focus.set(100, 0, 0);
-        h = max(7.45, (8.4 * innerHeight) / innerWidth);
-        w = (h * innerWidth) / innerHeight;
-      }
-      Object.assign(cam, { left: -w, right: w, top: h, bottom: -h });
-      cam.updateProjectionMatrix();
-      cam.position.copy(focus).add(vec(0, 55, 36));
-      cam.lookAt(focus);
-      hint.textContent = aboard
-        ? distance() < 5.6
-          ? "E  ·  Am Steg anlegen"
-          : hypot(target.x + 33, target.z) > 62
-            ? "Äusseres Riff  ·  Bitte wenden"
-            : ""
-        : distance() < 2.9
-          ? "E  ·  An Bord gehen"
-          : target.x > 3 && abs(target.z) < 1
-            ? "Zum Ende des Stegs laufen"
-            : "";
-      if (!aboard && distance() >= 2.9) {
-        const n = nearPerson();
-        if (n)
-          hint.textContent =
-            "E · " +
-            n.name +
-            " · " +
-            (n.hired ? jobs[n.role].title : "Ansprechen");
-      }
-      if (swimming)
-        hint.textContent = "Ausdauer · " + Math.ceil(stamina) + " s";
-      else if (marketNear())
-        hint.textContent +=
-          (hint.textContent ? "   |   " : "") + "K · Holz verkaufen";
-      else if (nowAt(-37, 1, 2.5))
-        hint.textContent =
-          Date.now() >= treasureTime
-            ? "E · Truhe plündern"
-            : "Truhe leer · " + timeLabel((treasureTime - Date.now()) / 1000);
-      radar();
-      if (inside) hint.textContent = ownDoor() ? "E · Haus verlassen" : "";
-      else if (ownDoor()) hint.textContent = "E · Mein Haus betreten";
-      renderer.render(inside ? cabin : scene, cam);
-      const sign = vec(-6, 4.65, -7.5).project(cam);
-      homeSign.hidden =
-        inside || aboard || abs(sign.x) > 0.93 || abs(sign.y) > 0.88;
-      homeSign.style.left = ((sign.x + 1) * innerWidth) / 2 + "px";
-      homeSign.style.top = ((1 - sign.y) * innerHeight) / 2 + "px";
-      showRewards();
-      staffLabels();
-
       requestAnimationFrame(frame);
     }
-    frame();
+    requestAnimationFrame(frame);
   </script>
 </html>

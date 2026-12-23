@@ -1,0 +1,3157 @@
+<!doctype html>
+<html lang="de">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Port Fortuna · Piratenspiel</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      overflow: hidden;
+      color: #fff5d8;
+      font: 15px system-ui;
+      background: #075077;
+      user-select: none;
+    }
+    canvas {
+      display: block;
+    }
+    header,
+    footer,
+    #action,
+    #map {
+      position: absolute;
+      background: linear-gradient(#103748f5, #071c2af7);
+      border: 2px solid #e3b45b;
+      box-shadow:
+        0 4px 15px #00162a55,
+        inset 0 0 0 3px #071d26;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 18px;
+      pointer-events: none;
+    }
+    header {
+      top: 20px;
+      left: 20px;
+    }
+    strong {
+      font: bold 24px Georgia;
+    }
+    small {
+      display: block;
+      color: #f5c771;
+      font: bold 11px system-ui;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 3px;
+    }
+    footer,
+    #action {
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    kbd {
+      color: #ffdc8e;
+      border: 1px solid #ae9159;
+      border-radius: 5px;
+      font: bold 13px system-ui;
+      padding: 2px 6px;
+      margin-right: 3px;
+    }
+    #action {
+      bottom: 84px;
+      border-radius: 24px;
+      color: white;
+    }
+    #map {
+      right: 20px;
+      bottom: 20px;
+      padding: 5px;
+      border-radius: 50%;
+    }
+    #action:empty {
+      display: none;
+    }
+    @media (max-width: 900px) {
+      #map {
+        top: 10px;
+        bottom: auto;
+        right: 10px;
+        transform: scale(0.74);
+        transform-origin: top right;
+      }
+      footer {
+        font-size: 12px;
+        gap: 6px;
+        padding: 10px;
+      }
+      header {
+        top: 10px;
+        left: 10px;
+        transform: scale(0.8);
+        transform-origin: top left;
+      }
+    }
+    #stock,
+    dialog {
+      color: #fff3ce;
+      background: linear-gradient(140deg, #143c49fa, #061c29fc);
+      border: 2px solid #e6b65e;
+      border-radius: 15px;
+      box-shadow: 0 6px 17px #00141b45;
+    }
+    #stock {
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 11px 18px;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      font-size: 16px;
+    }
+    #stock b {
+      color: #ffcf69;
+      font-size: 19px;
+    }
+    button {
+      font: 600 14px system-ui;
+      background: #f6c361;
+      color: #142933;
+      border: 0;
+      border-radius: 7px;
+      padding: 8px 13px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #ffe2a1;
+    }
+    button:disabled {
+      background: #25535c;
+      color: #d8f1da;
+      cursor: default;
+    }
+    dialog {
+      width: min(410px, 92vw);
+      padding: 24px;
+    }
+    dialog::backdrop {
+      background: #02182980;
+    }
+    dialog h2 {
+      font: bold 27px Georgia;
+      margin: 4px 0;
+    }
+    dialog p {
+      font-size: 14px;
+      line-height: 1.55;
+      color: #daedf0;
+      margin: 6px 0 14px;
+    }
+    dialog article {
+      border-top: 1px solid #f6c36152;
+      padding: 15px 0 6px;
+      margin-top: 10px;
+    }
+    dialog h3 {
+      margin: 0;
+      font: bold 20px Georgia;
+    }
+    #close {
+      float: right;
+      background: none;
+      color: #ffcf69;
+      font-size: 21px;
+      padding: 0 6px;
+    }
+    @media (max-width: 920px) {
+      #stock {
+        top: 72px;
+        left: 10px;
+        transform: scale(0.83);
+        transform-origin: top left;
+      }
+    }
+    #stock {
+      white-space: nowrap;
+      gap: 12px;
+    }
+    #crew {
+      max-height: 88vh;
+      width: min(446px, 92vw);
+      overflow: auto;
+    }
+    #roles {
+      display: grid;
+      gap: 7px;
+      margin: 13px 0;
+    }
+    #roles button {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #214e5a;
+      border: 1px solid #55808a;
+      color: white;
+      text-align: left;
+    }
+    #roles button[aria-pressed="true"] {
+      border-color: #ffda75;
+      background: #35616a;
+    }
+    #roles em {
+      font: 14px system-ui;
+      color: #ffce6e;
+      letter-spacing: 1px;
+    }
+    #deal {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    #price {
+      width: 98px;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #dfbb6d;
+      background: #fff3cd;
+      font: bold 16px system-ui;
+    }
+    #reply {
+      color: #ffd58c;
+      margin: 12px 0 0;
+    }
+    #info {
+      min-height: 42px;
+    }
+    @media (max-width: 1020px) {
+      #stock {
+        top: 97px;
+        left: 10px;
+        transform-origin: top left;
+        transform: scale(0.85);
+      }
+    }
+    .forecast {
+      padding: 13px 14px;
+      border: 1px solid #5b7c80;
+      border-radius: 12px;
+      background: #071e2c80;
+      margin: 12px 0;
+    }
+    .forecast div {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      margin: 8px 0;
+      font-size: 14px;
+    }
+    .forecast .total {
+      border-top: 1px solid #466979;
+      font-size: 18px;
+      padding-top: 9px;
+    }
+    .forecast p {
+      margin: 6px 0 0;
+      font-size: 12px;
+    }
+    #crew {
+      max-height: 86vh;
+    }
+    #hire {
+      font-variant-numeric: tabular-nums;
+    }
+  </style>
+  <div id="stock">
+    <span><b id="coins">2400</b> Gold</span
+    ><span><b id="timber">0</b> Holz</span
+    ><button id="hire">Schiff 0/7 · H</button>
+  </div>
+  <dialog id="crew" aria-labelledby="person">
+    <button id="close" aria-label="Schliessen">×</button>
+    <small id="subtitle">Port Fortuna</small>
+    <h2 id="person"></h2>
+    <div id="choices">
+      <div id="roles"></div>
+      <p id="info"></p>
+      <form id="deal">
+        <label for="price">Gold/h</label
+        ><input type="number" id="price" min="1" step="1" required /><button
+          id="offer"
+        >
+          Angebot machen
+        </button>
+      </form>
+    </div>
+    <div id="roster"></div>
+    <p id="reply" aria-live="polite"></p>
+  </dialog>
+  <header>
+    <svg width="38" height="40" viewBox="0 0 40 40" fill="#fbd077">
+      <circle
+        cx="20"
+        cy="6"
+        r="4"
+        stroke="#fbd077"
+        stroke-width="3"
+        fill="none"
+      />
+      <path
+        d="M18 10H22V32Q31 30 33 24L29 23L38 17L39 28L36 26Q31 36 20 39Q8 36 4 26L1 28L2 17L11 23L7 24Q10 31 18 32Z M10 13H30V16H10Z"
+      />
+    </svg>
+    <div><strong>Port Fortuna</strong><small id="mode">Am Hafen</small></div>
+  </header>
+  <div id="map">
+    <canvas
+      width="280"
+      height="280"
+      style="width: 140px; height: 140px; border-radius: 50%"
+    ></canvas>
+  </div>
+  <footer></footer>
+  <div id="action">Insel wird geladen …</div>
+  <script
+    src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"
+    crossorigin="anonymous"
+    integrity="sha384-qOkzR5Ke/XkQxuGVJ9hpFEpDlcoLtWwVYhnJf06cLIZa2vaIptSqaubivErzmD5O"
+  ></script>
+  <script>
+    const hint = document.querySelector("#action");
+    window.onerror = () =>
+      (hint.textContent =
+        "Start fehlgeschlagen. Bitte Internetverbindung und WebGL prüfen.");
+    const T = THREE,
+      scene = new T.Scene(),
+      cam = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 170);
+    const renderer = new T.WebGLRenderer({ antialias: true });
+    document.body.append(renderer.domElement);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = T.PCFSoftShadowMap;
+    const { sin, cos, PI, hypot, atan2, min, max, abs } = Math,
+      tau = 2 * PI;
+    let seed = 33;
+    function rnd() {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    }
+    const vec = (x, y, z) => new T.Vector3(x, y, z);
+    const world = new T.Group();
+    scene.add(world);
+    const light = new T.DirectionalLight(0xffedc6, 2.35);
+    light.target.position.set(-31, 0, 0);
+    scene.add(light.target);
+    light.position.set(-66, 56, 18);
+    light.castShadow = true;
+    Object.assign(light.shadow.camera, {
+      left: -53,
+      right: 53,
+      top: 53,
+      bottom: -53,
+      near: 0.1,
+      far: 155,
+    });
+    light.shadow.mapSize.set(2048, 2048);
+    light.shadow.normalBias = 0.024;
+    light.shadow.bias = -0.00018;
+    scene.add(light, new T.HemisphereLight(0xfffaff, 0xffdfc6, 1.48));
+    const paints = new Map();
+    function put(p, o, x, y, z) {
+      o.position.set(x, y, z);
+      p.add(o);
+      return o;
+    }
+    function group(p, ...args) {
+      return put(p, new T.Group(), ...args);
+    }
+    function mesh(p, g, c, x = 0, y = 0, z = 0) {
+      if (!paints.has(c))
+        paints.set(
+          c,
+          new T.MeshLambertMaterial({ color: c, side: T.DoubleSide }),
+        );
+      let m = put(p, new T.Mesh(g, paints.get(c)), x, y, z);
+      m.castShadow = m.receiveShadow = true;
+      return m;
+    }
+    const cube = new T.BoxGeometry(),
+      ball = new T.DodecahedronGeometry(1, 0);
+    function box(p, x, y, z, w, h, d, c) {
+      let m = mesh(p, cube, c, x, y, z);
+      m.scale.set(w, h, d);
+      return m;
+    }
+    function oval(p, x, y, z, w, h, d, c) {
+      let m = mesh(p, ball, c, x, y, z);
+      m.scale.set(w, h, d);
+      return m;
+    }
+    function cyl(p, x, y, z, r, h, c, t = r, n = 10) {
+      return mesh(p, new T.CylinderGeometry(t, r, h, n), c, x, y, z);
+    }
+    function beam(p, a, b, r, c) {
+      let u = vec(...a),
+        v = vec(...b),
+        mid = u.clone().lerp(v, 0.5),
+        m = cyl(p, ...mid.toArray(), r, u.distanceTo(v), c, r, 7);
+      m.quaternion.setFromUnitVectors(vec(0, 1, 0), v.sub(u).normalize());
+      return m;
+    }
+    function surface(p, c, w, h, fn) {
+      const g = new T.PlaneGeometry(1, 1, w, h),
+        pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++)
+        pos.setXYZ(i, ...fn((i % (w + 1)) / w, Math.floor(i / (w + 1)) / h));
+      g.computeVertexNormals();
+      return mesh(p, g, c);
+    }
+    // Combine fixed details into a single draw call, keeping movable parts separate.
+    function bake(root) {
+      root.updateWorldMatrix(true, true);
+      const inv = root.matrixWorld.clone().invert(),
+        xyz = [],
+        rgb = [],
+        norm = [];
+      root.traverse((m) => {
+        if (!m.isMesh) return;
+        const g = m.geometry,
+          mat = inv.clone().multiply(m.matrixWorld),
+          nm = new T.Matrix3().getNormalMatrix(mat),
+          v = vec();
+        for (
+          let i = 0;
+          i < (g.index ? g.index.count : g.attributes.position.count);
+          i++
+        ) {
+          let k = g.index ? g.index.getX(i) : i;
+          v.fromBufferAttribute(g.attributes.position, k).applyMatrix4(mat);
+          xyz.push(v.x, v.y, v.z);
+          v.fromBufferAttribute(g.attributes.normal, k).applyNormalMatrix(nm);
+          norm.push(v.x, v.y, v.z);
+          const c = m.material.color;
+          rgb.push(c.r, c.g, c.b);
+        }
+      });
+      root.clear();
+      const g = new T.BufferGeometry();
+      for (let [key, arr] of [
+        ["position", xyz],
+        ["normal", norm],
+        ["color", rgb],
+      ])
+        g.setAttribute(key, new T.Float32BufferAttribute(arr, 3));
+      const m = new T.Mesh(
+        g,
+        new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide }),
+      );
+      m.castShadow = m.receiveShadow = true;
+      root.add(m);
+    }
+    const wood = 0x8b4824,
+      dark = 0x442532,
+      gold = 0xf8ac36,
+      cream = 0xffe3a0,
+      black = 0x202134,
+      red = 0xbe2023,
+      stone = 0xcfb28f;
+    function radius(a) {
+      return (
+        38.7 +
+        3.3 * (1 - cos(a)) * sin(4 * a) +
+        1.15 * sin(3 * a) +
+        0.75 * sin(5 * a) +
+        0.4 * sin(8 * a) +
+        0.22 * sin(14 * a)
+      );
+    }
+    function coast(x, z) {
+      return hypot(x + 33, z) - radius(atan2(z, x + 33));
+    }
+    function ground(x, z) {
+      let d = coast(x, z);
+      return (
+        min(0.66, 0.12 - d * 0.44) +
+        max(0, 1 - hypot(x + 28, z + 5) / 4) ** 2 * 2 +
+        max(0, 1 - hypot(x + 49, z + 29) / 9) ** 2 * 5 +
+        max(0, 1 - hypot(x + 38, z - 30) / 6) ** 2 * 3
+      );
+    }
+    const terrain = surface(scene, 0xffffff, 300, 300, (u, v) => {
+      let x = u * 100 - 83,
+        z = v * 100 - 50;
+      return [x, ground(x, z), z];
+    });
+    const streets = [
+      [0, 0, 3, 0],
+      [0, -3, 0, 8],
+      [-2, -2.5, 0, 0],
+      [-20, -2.5, -2, -2.5],
+      [-20, -23, -20, 23],
+      [-45, -23, -20, -23],
+      [-58, -12, -20, -12],
+      [-45, -23, -45, 23],
+      [-58, 8, 0, 8],
+      [-45, 23, -20, 23],
+      [-58, -12, -58, 8],
+      [-45, 8, -45, 23],
+      [-20, -2.5, -30, -2.5],
+      [-30, -2.5, -30, 8],
+      [-20, 23, -11, 23],
+      [-11, 23, -11, 18],
+      [-15, 8, -15, 18],
+      [-15, 18, -11, 18],
+      [-55, 8, -55, 15],
+      [-55, 15, -45, 15],
+    ];
+    function road(x, z) {
+      let d = Infinity;
+      for (const [a, b, c, e] of streets) {
+        const u = c - a,
+          v = e - b,
+          k = min(1, max(0, ((x - a) * u + (z - b) * v) / (u * u + v * v)));
+        d = min(d, (x - a - k * u) ** 2 + (z - b - k * v) ** 2);
+      }
+      return Math.sqrt(d);
+    }
+    const colors = [],
+      C = (s) => new T.Color(s),
+      clamp = (a, l = 0, h = 1) => min(h, max(l, a));
+    let pos = terrain.geometry.attributes.position;
+    for (let i = 0; i < pos.count; i++) {
+      let x = pos.getX(i),
+        z = pos.getZ(i),
+        d = coast(x, z);
+      let path = road(x, z);
+      let c = C(0x78ac34).lerp(
+        C(0xb5c84e),
+        0.45 + 0.22 * cos(x * 1.7 + z) + 0.26 * sin(z * 2.4),
+      );
+      c.lerp(C(0xf1c176), clamp((1.55 - path) * 2 + rnd() * 0.35));
+      c.lerp(C(0xffdb8d), clamp(d + 3 + 0.3 * sin(x * 4) + rnd() * 0.36));
+      colors.push(...c.multiplyScalar(0.85 + 0.11 * rnd()).toArray());
+    }
+    terrain.geometry.setAttribute(
+      "color",
+      new T.Float32BufferAttribute(colors, 3),
+    );
+    terrain.material = new T.MeshLambertMaterial({
+      vertexColors: true,
+      side: T.DoubleSide,
+    });
+    terrain.castShadow = false;
+    const clock = { value: 0 };
+    const ocean = mesh(scene, new T.PlaneGeometry(360, 360), 0x007799);
+    ocean.rotation.x = -PI / 2;
+    ocean.castShadow = false;
+    ocean.material = new T.ShaderMaterial({
+      uniforms: { time: clock },
+      vertexShader: `
+    varying vec2 p;
+    void main(){p=vec2(position.x,-position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
+    `,
+      fragmentShader: `
+    varying vec2 p;uniform float time;
+    float hash(vec2 x){return fract(sin(dot(x,vec2(41.31,213.7)))*3498.34);}
+    float noise(vec2 p){vec2 f=fract(p),i=floor(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+1.),f.x),f.y);}
+    void main(){
+     vec2 q=p+vec2(33,0);float a=atan(q.y,q.x);
+     float d=length(q)-38.7-3.3*(1.-cos(a))*sin(4.*a)-1.15*sin(3.*a)-.75*sin(5.*a)-.4*sin(8.*a)-.22*sin(14.*a);
+     float t=time*.5;
+     float n=noise(p*1.7+t*.62)+.5*noise(p*4.-t);
+     float f=noise(p*vec2(1.4,6.)+vec2(-t,t))+.45*noise(p*vec2(3.,13.)-t);
+     vec3 col=mix(vec3(.15,.84,.77),vec3(.012,.43,.65),smoothstep(.5,6.,d+n));
+     col=mix(col,vec3(.025,.19,.42),smoothstep(4.,19.,d+3.*noise(p*.28)));
+     float shoal=noise(p*.73+noise(p*.44));
+     col+=vec3(.018,.13,.087)*(shoal-.42)*2.*(1.-smoothstep(2.,8.,d));
+     float streak=sin(8.*d+2.*n+3.*t);
+     col+=vec3(.12,.13,.115)*smoothstep(.82,1.,streak)*smoothstep(.52,.93,n)*(1.-smoothstep(.9,3.,d));
+     col+=.09*(f-.7)+.045*(n-.8)+.48*smoothstep(1.16,1.36,f);
+     float edge=d-.5+.36*(n-.7)+.14*sin(t*3.+a*23.);
+     col=mix(col,vec3(.89,1.,.96),.89*(1.-smoothstep(.01,.36,edge))+.52*(1.-smoothstep(.01,.1,abs(edge-.78-.22*sin(t*3.))))*smoothstep(.55,1.,n));
+     gl_FragColor=vec4(col,1.);
+    }`,
+    });
+    // Collision volumes use the same transforms as the scenery.
+    const rocks = [],
+      circles = [];
+    function rock(x, z, r, h, d, color) {
+      if (coast(x, z) > -3.6 - r && r > 0.49) return;
+      // Include the full stone footprint plus a clear shoulder on both sides.
+      if (road(x, z) < 2.28 + 1.7 * max(r, d)) return;
+      if (hypot(x + 5, z - 12) < 3 || hypot(x + 16, z - 13) < 3) return;
+      if (max(r, d) > 0.49) rocks.push([x, z, r, d]);
+      oval(world, x, ground(x, z), z, r, h, d, color);
+    }
+    const blocks = [],
+      flags = [],
+      leaves = [];
+    function flag(parent, x, y, z, size) {
+      let f = surface(parent, red, 10, 2, (u, v) => [
+        u * size,
+        -v * size * 0.55,
+        0,
+      ]);
+      f.position.set(x, y, z);
+      flags.push(f);
+    }
+    function barrel(p, x, y, z) {
+      p.updateWorldMatrix(true, false);
+      const v = p.localToWorld(vec(x, y, z));
+      circles.push([v.x, v.z, 0.41, 0.41]);
+      cyl(p, x, y + 0.39, z, 0.39, 0.78, wood);
+      for (let h of [0.13, 0.65]) cyl(p, x, y + h, z, 0.407, 0.075, black);
+    }
+    function house(x, z, angle, wall, roof) {
+      const p = group(world, x, 0.66, z);
+      p.rotation.y = angle;
+      blocks.push([x, z, 2.5, 2.25, angle]);
+      box(p, 0, 0.22, 0, 5, 0.44, 4.5, stone);
+      box(p, 0, 1.6, 0, 4.7, 2.65, 4.15, wall);
+      for (let a of [-1, 1]) {
+        for (let b of [-1, 1])
+          box(p, a * 2.31, 1.58, b * 2.06, 0.18, 2.72, 0.19, wood);
+        for (let i = 0; i < 12; i++)
+          box(
+            p,
+            a * 1.54,
+            2.98 + i * 0.113,
+            0,
+            3.1 - i * 0.25,
+            0.125,
+            4.15 - i * 0.33,
+            wall,
+          );
+        let r = group(p, 0, 2.88, a * 2.46);
+        r.rotation.x = a * 0.49;
+        for (let i = 0; i < 9; i++) {
+          let dz = -a * (i + 0.5) * 0.32;
+          box(r, 0, 0.03 * i, dz, 5.65, 0.13, 0.4, roof);
+          for (let j = 0; j < 17; j++)
+            box(
+              r,
+              (j - 8) * 0.33,
+              0.03 * i + 0.066,
+              dz,
+              0.304,
+              0.064,
+              0.34,
+              new T.Color(roof).multiplyScalar(0.73 + 0.46 * rnd()).getHex(),
+            );
+        }
+        for (let j of [-1, 1])
+          box(r, j * 2.8, 0.08, -a * 1.44, 0.14, 0.19, 3, wood);
+        box(p, 0, 2.77, a * 2.15, 4.9, 0.2, 0.18, wood);
+        for (let s of [-1, 1]) {
+          box(p, s * 1.54, 1.68, a * 2.1, 1.08, 1.2, 0.12, wood);
+          box(p, s * 1.54, 1.68, a * 2.18, 0.83, 0.94, 0.06, 0x245163);
+          box(p, s * 1.54, 1.68, a * 2.23, 0.09, 1, 0.06, cream);
+          box(p, s * 1.54, 1.68, a * 2.23, 0.88, 0.09, 0.06, cream);
+          box(p, s * 1.54, 1.07, a * 2.24, 1.24, 0.14, 0.36, wood);
+        }
+      }
+      box(p, 0, 1.25, 2.14, 1.12, 2.19, 0.19, dark);
+      for (let i = -2; i <= 2; i++)
+        box(p, i * 0.18, 1.27, 2.26, 0.16, 1.96, 0.07, wood);
+      oval(p, 0.32, 1.2, 2.35, 0.08, 0.08, 0.08, gold);
+      box(p, 0, 0.16, 2.47, 1.65, 0.32, 0.76, stone);
+      box(p, 1.67, 4, -0.68, 0.76, 1.65, 0.8, stone);
+      box(p, 1.67, 4.8, -0.68, 0.94, 0.24, 0.98, dark);
+      barrel(p, -2.48, 0, 2.45);
+    }
+    const homes = [
+      [-6, -7.5],
+      [-13, 2.85],
+      [-13, -7.55],
+      [-14, -16],
+      [-26, -7.55],
+      [-37, -7.5],
+      [-38, -17.5],
+      [-24.7, -18],
+      [-51, -17.5],
+      [-51, -6],
+      [-51, 3],
+      [-39, 12.6],
+      [-39, 18],
+      [-32.8, 18],
+      [-10, 12.8],
+      [-33, -28],
+      [-39, -28],
+      [-26, -28],
+      [-51, 20.6],
+    ];
+    homes.forEach(([x, z], i) =>
+      house(
+        x,
+        z,
+        0,
+        [0xffdb91, 0xffe5b1, 0xf9ad56, 0xf7d1a1][i % 4],
+        [0xd54c21, 0xb6311c, 0x238085, 0xd67232, 0x4270a7][i % 5],
+      ),
+    );
+    const fort = group(world, 0.25, 0.66, -8);
+    blocks.push([0.25, -8, 3.2, 2.5]);
+    box(fort, 0, 1.05, 0, 5.7, 2.1, 4.3, stone);
+    box(fort, 0, 1.06, 2.16, 1.35, 2.13, 0.1, wood);
+    for (let i of [-1, 1]) {
+      for (let j of [-1, 1]) {
+        cyl(fort, i * 2.62, 1.39, j * 1.92, 0.76, 2.78, stone, 0.63);
+        cyl(fort, i * 2.62, 2.7, j * 1.92, 0.8, 0.32, cream);
+        cyl(fort, i * 2.62, 3.18, j * 1.92, 0.76, 0.68, 0xc44b26, 0.05);
+      }
+      for (let j = -3; j <= 3; j++)
+        box(fort, j * 0.63, 2.32, i * 2, 0.42, 0.54, 0.4, cream);
+      for (let j = -2; j <= 2; j++)
+        box(fort, i * 2.67, 2.32, j * 0.6, 0.4, 0.54, 0.39, cream);
+    }
+    for (let z of [-9, -7.5]) {
+      box(fort, 1.68, 2.31, z + 8, 0.85, 0.45, 0.69, wood);
+      beam(fort, [1.2, 2.68, z + 8], [3.08, 2.87, z + 8], 0.23, black);
+    }
+    cyl(fort, -0.75, 3.43, 0, 0.07, 3.8, wood);
+    flag(scene, -0.5, 5.97, -8, 1.7);
+    for (let i = 0; i < 8; i++) {
+      let c = i % 2 ? cream : 0xca2723;
+      box(world, -7.7 + i * 0.45, 2.66, 0.65, 0.46, 0.12, 1.95, c).rotation.x =
+        0.22;
+      box(world, -7.7 + i * 0.45, 2.35, 1.58, 0.46, 0.32, 0.1, c);
+    }
+    for (let x of [-7.7, -4.55]) cyl(world, x, 1.6, 1.37, 0.065, 2.2, wood);
+    box(world, -6.15, 1.07, 1.23, 3.5, 0.83, 0.87, wood);
+    for (let i = 0; i < 25; i++)
+      oval(
+        world,
+        -7.6 + 3 * rnd(),
+        1.54,
+        1 + 0.45 * rnd(),
+        0.15,
+        0.16,
+        0.15,
+        i % 2 ? gold : red,
+      );
+    blocks.push([-6, 0.9, 2.1, 1.25]);
+    // Quay
+    for (let i = 0; i < 20; i++)
+      box(
+        world,
+        3.6 + i * 0.39,
+        0.561,
+        0,
+        0.376,
+        0.23,
+        2.47,
+        i % 3 ? 0xbb743f : 0xd38c4c,
+      );
+    for (let x of [5, 7.8, 11])
+      for (let s of [-1, 1]) {
+        cyl(world, x, 0.53, s * 1.17, 0.16, 1.35, wood);
+        cyl(world, x, 1.09, s * 1.17, 0.18, 0.12, cream);
+      }
+    barrel(world, 6.3, 0.66, -0.87);
+    const forest = [];
+    function palm(x, z, s) {
+      if (
+        road(x, z) < 2.6 ||
+        blocks.some(
+          ([u, v, w, h]) => abs(x - u) < w + 0.65 && abs(z - v) < h + 0.65,
+        )
+      )
+        return;
+      let y = ground(x, z),
+        a = rnd() * tau,
+        bx = cos(a) * s * 0.66,
+        bz = sin(a) * s * 0.66;
+      if (x === 3 && z === 6) {
+        bx = 0.77;
+        bz = -0.85;
+      }
+      const trunk = group(scene, 0, 0, 0);
+      for (let i = 0; i < 9; i++) {
+        let t = i / 9,
+          k = (i + 1) / 9;
+        beam(
+          trunk,
+          [x + t * t * bx, y + t * 3.5 * s, z + t * t * bz],
+          [x + k * k * bx, y + k * 3.5 * s, z + k * k * bz],
+          s * (0.21 - 0.085 * t),
+          i % 2 ? 0x935028 : 0xb5773b,
+        );
+      }
+      let crown = group(scene, x + bx, y + 3.5 * s, z + bz);
+      leaves.push(crown);
+      for (let i = 0; i < 10; i++) {
+        const len = (1.8 + rnd() * 0.8) * s,
+          tilt = i % 2 ? 0.13 : 0.83;
+        let leaf = surface(
+          crown,
+          [0x287031, 0x7ab421, 0x499321, 0x368638][i % 4],
+          10,
+          2,
+          (u, v) => [
+            len * u,
+            s * (sin(u * PI) * 0.69 - u * tilt - abs(v - 0.5) * 0.35),
+            s *
+              (v - 0.5) *
+              sin(u * PI) *
+              1.07 *
+              (Math.round(10 * u) % 2 ? 0.72 : 1.13),
+          ],
+        );
+        leaf.rotation.y = i * 2.4 + a;
+      }
+      for (let i = -1; i < 2; i++)
+        oval(crown, i * 0.21, -0.21, 0.1, 0.19, 0.26, 0.18, 0x71441f);
+      bake(trunk);
+      bake(crown);
+      const stump = cyl(scene, x, y + 0.11, z, 0.252, 0.23, wood, 0.23);
+      stump.visible = false;
+      forest.push({ x, z, trunk, crown, stump, until: 0, taken: null });
+      crown.children[0].material.transparent = true;
+      circles.push([x, z, 0.28, 0.28]);
+    }
+    for (let [x, z] of [
+      [-10, -1],
+      [-8, -7],
+      [-4, -8],
+      [3, 6],
+      [-0.35, 11],
+      [-4.6, 9.3],
+      [-11, 1],
+      [-16, 0],
+      [-21, 3],
+      [-16, -9],
+      [-9, -11],
+      [-10, 11],
+      [-14, 10],
+      [-19, 8],
+      [-20, -6],
+      [-14, -3],
+      [-22, -2],
+      [-8, 9],
+      [3.7, -3.4],
+    ])
+      palm(x, z, 0.78 + rnd() * 0.48);
+    for (let i = 0; i < 2400; i++) {
+      let a = rnd() * tau,
+        r = radius(a) * Math.sqrt(rnd()),
+        x = -33 + cos(a) * r,
+        z = sin(a) * r,
+        y = ground(x, z);
+      if (
+        road(x, z) < 2.22 ||
+        abs(x) < 2.1 ||
+        (x > -5 && z > 1 && z < 9) ||
+        (x < -16 && z > 9 && z < 19 && x > -32) ||
+        abs(z) < 1.9 ||
+        blocks.some(([u, v, w, h]) => w > 1 && abs(x - u) < w && abs(z - v) < h)
+      )
+        continue;
+      let s = rnd() * 0.21 + 0.07;
+      if (coast(x, z) > -2.45) {
+        if (s > 0.205) rock(x, z, s, s * 0.46, s * 0.7, 0xd19e72);
+      } else if (
+        x < -12 &&
+        rnd() < 0.115 &&
+        abs(x + 26 + 2 * sin(z * 0.41)) > 2 &&
+        abs(z + 6.5 + 1.6 * sin(x * 0.28)) > 1.9 &&
+        hypot(x + 30, z + 16) > 3
+      )
+        rock(x, z, s * 5, s * 6, s * 5, 0x8c876d);
+      else {
+        for (let j = -1; j <= 1; j++)
+          oval(
+            world,
+            x + j * s * 0.54,
+            y + s * 0.35,
+            z,
+            s * 0.48,
+            s,
+            s * 0.7,
+            j ? 0x479125 : 0x75b128,
+          ).rotation.z = -j * 0.72;
+        if (i % 5 === 0)
+          oval(
+            world,
+            x,
+            y + s * 1.25,
+            z,
+            0.115,
+            0.11,
+            0.11,
+            i % 2 ? 0xff5062 : gold,
+          );
+      }
+    }
+    // Small architectural details and planted borders.
+    for (let i = 0; i < 9; i++) {
+      box(fort, (i - 4) * 0.14, 1.01, 2.23, 0.125, 1.96, 0.11, 0x82422a);
+    }
+    for (let y of [0.39, 1.54]) box(fort, 0, y, 2.31, 1.34, 0.09, 0.09, black);
+    box(fort, -1.03, 2.77, 0.49, 1.85, 1.33, 1.6, cream);
+    for (let s of [-1, 1])
+      box(
+        fort,
+        -1.03,
+        3.71,
+        0.49 + s * 0.49,
+        2.21,
+        0.17,
+        1.23,
+        0xb33e1c,
+      ).rotation.x = s * 0.5;
+    for (let i = 0; i < 25; i++) {
+      let x = -3.13 + 0.18 * rnd(),
+        z = 2.7 + rnd() * 3;
+      oval(world, x, 0.87, z, 0.32, 0.38, 0.33, 0x539028);
+      oval(
+        world,
+        x + 0.22,
+        1.08,
+        z,
+        0.104,
+        0.12,
+        0.117,
+        i % 2 ? 0xf83750 : 0xffae21,
+      );
+    }
+    for (let x of [5, 7.8])
+      for (let s of [-1, 1]) {
+        for (let i = 0; i < 6; i++) {
+          let point = (t) => [x + t * 2.8, 1.09 - 0.21 * sin(t * PI), s * 1.17];
+          beam(world, point(i / 6), point((i + 1) / 6), 0.024, 0x84522c);
+        }
+      }
+    for (let i = 0; i < 70; i++) {
+      let a = rnd() * tau;
+      if (abs(a) < 0.45 || a > tau - 0.45) continue;
+      let r = radius(a) - 0.61,
+        x = -33 + cos(a) * r,
+        z = sin(a) * r,
+        k = 0.09 + rnd() * 0.38;
+      rock(x, z, k, k * 0.64, k * 0.86, i % 2 ? 0x977865 : 0xb89a7b);
+    }
+    // The lighthouse, mill and old arches mark three routes from the port.
+    const tower = group(world, -30, 0.66, -16);
+    circles.push([-30, -16, 1.85, 1.85]);
+    cyl(tower, 0, 0.35, 0, 1.85, 0.7, stone);
+    for (let i = 0; i < 5; i++)
+      cyl(
+        tower,
+        0,
+        1.32 + i * 1.26,
+        0,
+        1.54 - i * 0.14,
+        1.26,
+        i % 2 ? red : cream,
+        1.4 - i * 0.14,
+        16,
+      );
+    cyl(tower, 0, 7, 0, 1.4, 0.31, dark);
+    cyl(tower, 0, 7.84, 0, 0.88, 1.48, 0xffc044);
+    for (let a = 0; a < tau; a += PI / 4)
+      cyl(tower, 0.89 * cos(a), 7.8, 0.89 * sin(a), 0.063, 1.5, black);
+    cyl(tower, 0, 8.88, 0, 1.28, 0.91, red, 0.07);
+    box(tower, 0, 1, 1.47, 0.88, 1.9, 0.14, wood);
+    const beacon = group(scene, -30, 8.48, -16);
+    oval(beacon, 0, 0, 0.91, 0.36, 0.43, 0.32, 0xfff5a1).material =
+      new T.MeshBasicMaterial({ color: 0xfffcd4 });
+    const mill = group(world, -24.24, 0.66, 14),
+      blades = group(scene, -24.24, 4.64, 15.97);
+    cyl(mill, 0, 2, 0, 2, 4, cream, 1.44, 12);
+    cyl(mill, 0, 4.92, 0, 1.93, 2, 0xac3723, 0.12, 12);
+    circles.push([-24.24, 14, 2, 2]);
+    box(mill, 0, 1, 1.84, 0.97, 1.96, 0.29, wood);
+    for (let i = 0; i < 4; i++) {
+      const vane = group(blades, 0, 0, 0);
+      vane.rotation.z = (i * PI) / 2;
+      box(vane, 0, 1.74, 0, 0.14, 3.6, 0.16, wood);
+      for (let j = 0; j < 8; j++)
+        box(vane, 0.37, 1 + j * 0.33, 0, 0.67, 0.305, 0.075, 0xffe6a7);
+    }
+    oval(blades, 0, 0, 0.16, 0.37, 0.37, 0.31, wood);
+    bake(blades);
+    for (let i = 0; i < 6; i++) {
+      let x = -31 + i * 0.82;
+      box(world, x, 0.695, 14, 0.77, 0.09, 7, 0xa76936);
+      for (let j = 0; j < 18; j++) {
+        let z = 10.7 + j * 0.39;
+        oval(world, x, 0.96, z, 0.36, 0.47, 0.32, i % 2 ? 0xe9aa2d : 0xd1c034);
+      }
+    }
+    blocks.push([-28.96, 14, 2.48, 3.5]);
+    for (let i = 0; i < 5; i++) {
+      let x = -40 + i * 1.6,
+        z = -1.4;
+      blocks.push([x, z, 0.68, 0.72]);
+      for (let j = 0; j < (i === 3 ? 2 : 6); j++)
+        box(
+          world,
+          x,
+          0.9 + 0.52 * j,
+          z,
+          1.49,
+          0.5,
+          1.38,
+          j % 2 ? 0xb39879 : 0xc9b598,
+        );
+    }
+    for (let x of [-40, -34]) {
+      blocks.push([x, 3, 0.72, 0.72]);
+      cyl(world, x, 2.2, 3, 0.76, 3.1, stone, 0.58, 8);
+      box(world, x, 3.81, 3, 1.56, 0.32, 1.52, cream);
+    }
+    for (let [x, z] of [
+      [-30, 7],
+      [-32, 8],
+      [-21, -14],
+      [-20, -16],
+      [-15, -18],
+      [-10, -16],
+      [-28, -12],
+      [-35, -9],
+      [-38, -7],
+      [-39, 6],
+      [-17, 15],
+      [-18, 18],
+      [-13, 17],
+      [-10, 16],
+      [-33, 14],
+
+      [-23, -11],
+      [-34, -5],
+      [-24, -5],
+    ])
+      palm(x, z, 0.88 + 0.5 * rnd());
+    for (let [x, z, r] of [
+      [-3.2, -9.4, 1.2],
+      [-3.3, -7, 1.1],
+      [3.5, -4, 0.74],
+      [-3.5, 8.8, 1.1],
+      [-33, -15, 1.6],
+      [-32, -17, 1.26],
+      [-29, -19, 0.9],
+      [-41, 1, 0.9],
+      [-21, 6, 1.65],
+      [-19, 6, 1.2],
+    ]) {
+      rock(x, z, r, r * 1.18, r, 0x897b70);
+      rock(x + 0.82 * r, z + 0.52 * r, r * 0.64, r * 0.58, r * 0.7, 0xad9a83);
+    }
+    // Log rack next to the logger's route.
+    for (let j = 0; j < 3; j++)
+      beam(
+        world,
+        [-3.6, j === 2 ? 1.26 : 0.88, 3.51 + j * 0.18],
+        [-3.6, j === 2 ? 1.26 : 0.88, 5.05 + j * 0.18],
+        0.205,
+        wood,
+      );
+    blocks.push([-3.6, 4.45, 0.27, 1.12]);
+    for (const x of [5, 7.8, 11])
+      for (const z of [-1.17, 1.17]) circles.push([x, z, 0.18, 0.18]);
+    for (const x of [-2.37, 2.87])
+      for (const z of [-6.08, -9.92]) circles.push([x, z, 0.76, 0.76]);
+    circles.push(...rocks);
+    for (const [x, z] of [
+      [-4, 12],
+      [-6, 5],
+    ]) {
+      palm(x, z, 1.04);
+      for (let i = 0; i < 3; i++)
+        beam(
+          world,
+          [x - 3.1, 0.86 + i * 0.28, z - 0.54],
+          [x - 3.1, 0.86 + i * 0.28, z + 0.59],
+          0.17,
+          wood,
+        );
+      blocks.push([x - 3.1, z, 0.18, 0.62]);
+    }
+    for (let j = 0; j < 145; j++) {
+      const a = rnd() * tau,
+        r = radius(a) - 3 - rnd() * 7,
+        x = -33 + r * cos(a),
+        z = r * sin(a);
+      if (
+        x < -7 &&
+        circles.every(([u, v, w]) => hypot(x - u, z - v) > w + 1.32)
+      )
+        palm(x, z, 0.78 + 0.58 * rnd());
+    }
+    // Hand painted grain, tracks and soft contact shadows on the terrain.
+    const tex = document.createElement("canvas");
+    tex.width = tex.height = 2048;
+    const ctx = tex.getContext("2d");
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 0, 2048, 2048);
+    ctx.scale(20.48, 20.48);
+    ctx.translate(83, 50);
+    for (let i = 0; i < 96000; i++) {
+      const x = rnd() * 100 - 83,
+        z = rnd() * 100 - 50;
+      ctx.fillStyle = i % 3 ? "#95471624" : "#47622a33";
+      ctx.fillRect(x, z, 0.016 + rnd() * 0.107, 0.016 + 0.069 * rnd());
+    }
+    function shade(x, z, w, h) {
+      ctx.save();
+      ctx.translate(x, z);
+      ctx.scale(w, h);
+      ctx.globalAlpha = 0.62;
+      const fill = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      fill.addColorStop(0, "#2c1308a6");
+      fill.addColorStop(0.5, "#37170656");
+      fill.addColorStop(1, "#35170e00");
+      ctx.fillStyle = fill;
+      ctx.fillRect(-1, -1, 2, 2);
+      ctx.restore();
+    }
+    for (const [x, z, r, h] of circles)
+      shade(x, z, r * 1.6 + 0.07, h * 1.6 + 0.07);
+    for (const [x, z, r, h] of blocks) shade(x, z, r * 1.6, h * 1.6);
+    terrain.material.map = new T.CanvasTexture(tex);
+    terrain.material.map.colorSpace = T.SRGBColorSpace;
+    // Vary the vegetation silhouette with colourful flowering bushes.
+    for (let [x, z] of [
+      [-2.48, 4],
+      [-2.7, -2.8],
+      [2.6, -3.8],
+      [-9, 3],
+      [-10, 4.2],
+      [2.91, 7.24],
+      [-1, -5.2],
+      [-3.8, 7.7],
+    ]) {
+      for (let j = 0; j < 28; j++) {
+        const a = rnd() * tau,
+          b = 0.82 * rnd(),
+          u = x + cos(a) * b,
+          v = z + sin(a) * b;
+        if (road(u, v) < 2.14) continue;
+        oval(world, u, 0.9, v, 0.23, 0.34, 0.18, j % 3 ? 0x5f9e29 : 0x196e37);
+        if (j % 2)
+          oval(
+            world,
+            u,
+            1.18,
+            v,
+            0.115,
+            0.093,
+            0.119,
+            j % 3 ? 0xff3b63 : 0xffbf2c,
+          );
+      }
+    }
+    // Mooring ropes and market bunting.
+    for (let j = 0; j < 13; j++) {
+      let x = -8 + j * 0.31;
+      const y = 3.05 + 0.065 * (x + 6) ** 2;
+      cyl(world, x, y, -0.17, 0.025, 0.39, j % 2 ? 0xb62128 : gold, 0.147, 4);
+    }
+    beam(world, [-8, 2.48, -0.17], [-8, 3.58, -0.17], 0.047, wood);
+    beam(world, [-4.21, 2.48, -0.17], [-4.21, 3.58, -0.17], 0.047, wood);
+    for (let j = 0; j < 12; j++) {
+      const spot = (i) => [
+        -8 + i * 0.31,
+        3.25 + 0.065 * (-2 + i * 0.31) ** 2,
+        -0.17,
+      ];
+      beam(world, spot(j), spot(j + 1), 0.024, dark);
+    }
+    // Details along the port and the coastal fort.
+    for (let n = 0; n < 7; n++) {
+      for (let j = 0; j < 3; j++) {
+        let x = -2.28 + n * 0.74 + (j % 2) * 0.24;
+        if (abs(x) > 0.79)
+          box(
+            fort,
+            x,
+            0.34 + j * 0.59,
+            2.174,
+            0.69,
+            0.53,
+            0.046,
+            j % 2 ? 0xd9b892 : 0xcaa881,
+          );
+      }
+    }
+    for (let x of [-1, 1]) {
+      cyl(fort, x, 1.24, 2.22, 0.13, 0.5, gold);
+      cyl(fort, x, 1.55, 2.22, 0.2, 0.14, dark, 0.06);
+    }
+    for (let i = 0; i < 6; i++) {
+      const x = -8.5 + i * 1.15,
+        z = 10.7 + sin(i);
+      if (road(x, z) < 2.1) continue;
+      oval(world, x, ground(x, z) + 0.17, z, 0.32, 0.49, 0.39, 0x80ae35);
+    }
+    for (let x of [5.26, 5.95, 6.64]) {
+      box(world, x, 0.74, -0.87, 0.53, 0.08, 0.31, 0x9b6238);
+    }
+    for (let i = 0; i < 4; i++) {
+      const x = 4.17 + i * 0.27;
+      cyl(world, x, 0.96, -0.82, 0.095, 0.66, wood);
+    }
+    blocks.push([4.57, -0.82, 0.48, 0.13]);
+    bake(world);
+    const spatial = new Map();
+    for (let c of circles) {
+      const [x, z, w, h] = c;
+      for (let i = Math.floor(x - w - 1); i <= Math.floor(x + w + 1); i++)
+        for (let j = Math.floor(z - h - 1); j <= Math.floor(z + h + 1); j++) {
+          const id = i * 256 + j;
+          if (!spatial.has(id)) spatial.set(id, []);
+          spatial.get(id).push(c);
+        }
+    }
+    const smoke = Array.from({ length: 9 }, () => {
+      const m = mesh(scene, ball, 0xfbf7e7);
+      m.material = new T.MeshBasicMaterial({
+        color: 0xfff7ed,
+        transparent: true,
+        depthWrite: false,
+      });
+      m.castShadow = false;
+      return m;
+    });
+    // Hull runs along local -Z, with an elevated stern.
+    const ship = group(scene, 13, 0, 0),
+      hull = group(ship, 0, 0, 0);
+    function breadth(t) {
+      return (
+        1.28 *
+        Math.pow(max(0.0001, sin(PI * t * 0.91)), 0.54) *
+        (0.83 + t * 0.28)
+      );
+    }
+    for (let s of [-1, 1]) {
+      surface(hull, 0x602b19, 26, 6, (u, v) => [
+        s * breadth(u) * (0.72 + v * 0.25),
+        v * 1.1 + 0.47 * (2 * u - 1) ** 4,
+        (u - 0.5) * 7,
+      ]);
+      for (let j = 0; j < 6; j++)
+        surface(
+          hull,
+          [0x562416, 0xaa5626, 0x804224, red, black, gold][j],
+          32,
+          1,
+          (u, v) => [
+            s * breadth(u) * (0.76 + 0.048 * (j + v)),
+            (j + v) * 0.205 + 0.46 * (2 * u - 1) ** 4,
+            (u - 0.5) * 7,
+          ],
+        );
+      for (let z = -1.5; z < 2; z++) {
+        let x = s * breadth(z / 7 + 0.5);
+        box(hull, x, 0.83, z, 0.09, 0.37, 0.42, black);
+        beam(hull, [x * 0.85, 0.86, z], [x * 1.21, 0.86, z], 0.124, black);
+      }
+    }
+    surface(hull, 0xca8443, 34, 2, (u, v) => [
+      (2 * v - 1) * breadth(u),
+      1.1 + 0.45 * (2 * u - 1) ** 4,
+      (u - 0.5) * 7,
+    ]);
+    for (let z = -3.25; z < 3.5; z += 0.28)
+      box(
+        hull,
+        0,
+        1.117 + 0.45 * (z / 3.5) ** 4,
+        z,
+        breadth(z / 7 + 0.5) * 1.95,
+        0.016,
+        0.018,
+        wood,
+      );
+    box(hull, 0, 1.15, 3.47, 1.49, 0.98, 0.15, wood);
+    for (let x of [-0.5, 0, 0.5])
+      box(hull, x, 1.24, 3.56, 0.31, 0.42, 0.1, gold);
+    beam(hull, [0, 1.23, -2.7], [0, 2, -4.45], 0.071, wood);
+    const sails = [];
+    for (let [z, h] of [
+      [-1.55, 5.15],
+      [0.94, 5.95],
+    ]) {
+      cyl(hull, 0, h / 2 + 0.56, z, 0.115, h - 1, wood, 0.069);
+      for (let s of [-1, 1])
+        for (let offset of [-0.69, 0.69])
+          beam(
+            hull,
+            [0, h - 0.12, z],
+            [s * 0.99, 1.22, z + offset],
+            0.018,
+            dark,
+          );
+      for (let j = 0; j < 2; j++) {
+        let w = j ? 2.3 : 3.25,
+          y = h - 0.53 - (1 - j) * 1.45;
+        beam(hull, [-w * 0.54, y, z], [w * 0.54, y, z], 0.062, wood);
+        let sail = surface(ship, j ? 0xffefc6 : 0xffdc91, 12, 8, (u, v) => [
+          (u - 0.5) * w * (1 + 0.13 * v),
+          y - v * (j ? 1.24 : 1.43) + v * 0.19 * sin(u * PI),
+          z - 0.65 * sin(v * PI) - 0.24 * v,
+        ]);
+        sail.material = sail.material.clone();
+        sail.material.transparent = true;
+        sails.push(sail);
+      }
+    }
+    for (let side of [-1, 1]) {
+      for (let i = 0; i < 18; i++) {
+        const a = i / 18,
+          b = (i + 1) / 18;
+        const rail = (u) => [
+          side * breadth(u),
+          1.42 + 0.45 * (2 * u - 1) ** 4,
+          (u - 0.5) * 7,
+        ];
+        const [x, y, z] = rail(a);
+        beam(hull, rail(a), rail(b), 0.046, gold);
+        cyl(hull, x, y - 0.17, z, 0.038, 0.34, wood);
+      }
+    }
+    box(hull, 0, 1.59, 3.31, 1.62, 0.12, 0.42, gold);
+    cyl(hull, 0, 1.5, 1.96, 0.072, 0.61, wood);
+    const helm = mesh(
+      hull,
+      new T.TorusGeometry(0.24, 0.039, 6, 14),
+      wood,
+      0,
+      1.89,
+      1.96,
+    );
+    for (let i = 0; i < 4; i++)
+      box(hull, 0, 1.89, 1.96, 0.64, 0.028, 0.029, gold).rotation.z =
+        (i * PI) / 4;
+    bake(hull);
+    flag(ship, 0, 5.95, 0.94, 1.25);
+    const pirate = group(scene, 1, 0.66, 0),
+      body = group(pirate, 0, 0, 0),
+      limbs = [];
+    for (let s of [-1, 1]) {
+      let leg = group(pirate, s * 0.145, 0.59, 0),
+        arm = group(pirate, s * 0.353, 1.03, 0);
+      cyl(leg, 0, -0.19, 0, 0.136, 0.43, black);
+      box(leg, 0, -0.46, 0.033, 0.24, 0.27, 0.36, dark);
+      cyl(arm, 0, -0.13, 0, 0.12, 0.43, red, 0.15);
+      cyl(arm, 0, -0.31, 0, 0.136, 0.07, gold);
+      oval(arm, 0, -0.42, 0.04, 0.128, 0.13, 0.14, 0xf5a15f);
+      if (s < 0) {
+        beam(arm, [0, -0.4, 0.14], [-0.19, -0.12, 0.91], 0.048, 0xe9f8ff);
+        cyl(arm, 0, -0.4, 0.18, 0.15, 0.055, gold).rotation.x = PI / 2;
+      }
+      limbs.push(leg, arm);
+    }
+    cyl(body, 0, 0.81, 0, 0.38, 0.72, red, 0.28);
+    cyl(body, 0, 0.74, 0, 0.37, 0.13, dark);
+    box(body, 0, 0.74, 0.36, 0.17, 0.12, 0.04, gold);
+    oval(body, 0, 1.4, 0, 0.37, 0.414, 0.36, 0xe48c51);
+    oval(body, 0, 1.27, 0.148, 0.36, 0.24, 0.29, dark);
+    for (let s of [-1, 1])
+      oval(body, s * 0.13, 1.47, 0.33, 0.037, 0.049, 0.037, black);
+    cyl(body, 0, 1.68, 0, 0.417, 0.22, red);
+    for (let j = 0; j < 3; j++) {
+      let edge = group(body, 0, 1.79, 0);
+      edge.rotation.y = (tau * j) / 3;
+      box(edge, 0, 0, 0.316, 0.986, 0.3, 0.118, black).rotation.x = 0.53;
+      box(edge, 0, 0.129, 0.397, 1.02, 0.047, 0.12, gold);
+    }
+    oval(body, 0, 1.855, 0, 0.41, 0.29, 0.41, black);
+    oval(body, 0.389, 2.11, -0.072, 0.126, 0.455, 0.15, 0xff2822).rotation.z =
+      -0.79;
+    bake(body);
+    // Show a faint silhouette only when a roof or tree occludes the captain.
+    const ghost = body.children[0].clone();
+    ghost.material = new T.MeshBasicMaterial({
+      color: 0xffda69,
+      depthFunc: T.GreaterDepth,
+      transparent: true,
+      opacity: 0.42,
+      depthWrite: false,
+    });
+    ghost.castShadow = false;
+    ghost.renderOrder = 3;
+    body.add(ghost);
+    const ring = mesh(scene, new T.RingGeometry(0.72, 0.766, 48), gold);
+    ring.rotation.x = -PI / 2;
+    ring.material = new T.MeshBasicMaterial({ color: 0xffed80 });
+    ring.castShadow = false;
+    const foam = Array.from({ length: 54 }, () => {
+      let m = mesh(scene, ball, 0xe0ffff);
+      m.castShadow = false;
+      m.visible = false;
+      m.age = 9;
+      return m;
+    });
+    let swimming = false,
+      stamina = 20,
+      safe = vec(1, 0.66, 0),
+      rudder = 0,
+      aboard = false,
+      angle = 0,
+      speed = 0,
+      step = 0,
+      zoom = 1,
+      t = 0,
+      trail = 0;
+    const keys = new Set(),
+      focus = vec(2, 0, 0),
+      ui = document.querySelector("footer");
+    const ripples = mesh(scene, new T.RingGeometry(0.49, 0.535, 32), cream);
+    ripples.material = new T.MeshBasicMaterial({
+      color: 0xbfffff,
+      transparent: true,
+      opacity: 0.75,
+    });
+    ripples.rotation.x = -PI / 2;
+    ripples.castShadow = false;
+    ripples.visible = false;
+    function canSwim(x, z) {
+      if (walkable(x, z)) return true;
+      if (
+        coast(x, z) < -0.52 ||
+        hypot(x + 33, z) > 63 ||
+        !walkable(x, z, 0, true)
+      )
+        return false;
+      return !(abs(x - 13) < 1.38 && abs(z) < 3.64);
+    }
+    // Captain's house. The island keeps simulating while the interior is visible.
+    let inside = false;
+    const cabin = new T.Scene(),
+      room = group(cabin, 100, 0, 0),
+      furniture = [];
+    cabin.background = new T.Color(0x102938);
+    cabin.add(new T.HemisphereLight(0xfff1d5, 0xffbd96, 1.44));
+    const sunshine = put(
+      cabin,
+      new T.DirectionalLight(0xffe3bc, 1.83),
+      94,
+      14,
+      5,
+    );
+    sunshine.target.position.set(100, 0, 0);
+    cabin.add(sunshine.target);
+    sunshine.castShadow = true;
+    sunshine.shadow.mapSize.set(1024, 1024);
+    Object.assign(sunshine.shadow.camera, {
+      left: -11,
+      right: 11,
+      bottom: -11,
+      top: 11,
+      near: 0.1,
+      far: 40,
+    });
+    sunshine.shadow.normalBias = 0.016;
+    const candle = put(
+      cabin,
+      new T.PointLight(0xff9a39, 6, 7),
+      103.8,
+      2.1,
+      -1.65,
+    );
+    const mahogany = 0x622f27,
+      teal = 0x157578,
+      brass = 0xf4b840;
+    box(room, 0, -0.28, 0, 14.4, 0.48, 10.5, dark);
+    for (let i = 0; i < 20; i++) {
+      for (let j = 0; j < 4; j++)
+        box(
+          room,
+          -5.25 + j * 3.5,
+          -0.047,
+          i * 0.5 - 4.75,
+          3.486,
+          0.1,
+          0.49,
+          [0xb87444, 0xc48049, 0xba7447, 0xba7040][(i * 3 + j * 5 + i * j) % 4],
+        );
+    }
+    box(room, 0, 1.66, -5, 14.2, 3.32, 0.32, 0xf0c88c);
+    for (let x of [-7, 7]) {
+      box(room, x, 1.44, 0, 0.3, 2.88, 10.3, 0xd59a63);
+      box(room, x, 2.95, 0, 0.46, 0.18, 10.42, mahogany);
+      for (let z of [-5, 0, 5])
+        box(room, x, 1.57, z, 0.48, 3.14, 0.45, mahogany);
+      box(room, x * 0.59, 0.34, 5, 5.95, 0.68, 0.38, mahogany);
+      box(room, x * 0.59, 0.74, 5, 5.98, 0.13, 0.4, brass);
+    }
+    for (let x of [-4.65, 4.65]) {
+      box(room, x, 1.95, -4.8, 2.52, 2.21, 0.18, mahogany);
+      box(room, x, 1.95, -4.68, 2.27, 1.98, 0.1, 0x58c4d7);
+      for (let i of [-1, 0, 1])
+        box(room, x + i * 0.72, 1.96, -4.57, 0.072, 2, 0.08, cream);
+      box(room, x, 1.95, -4.57, 2.31, 0.076, 0.09, cream);
+    }
+    for (let y of [0.15, 3.34]) box(room, 0, y, -5, 14.4, 0.22, 0.54, mahogany);
+    for (let [w, d, y, c] of [
+      [6.3, 5, 0.02, teal],
+      [5.97, 4.7, 0.036, brass],
+      [5.8, 4.55, 0.052, teal],
+    ])
+      box(room, 0, y, 0.35, w, 0.025, d, c);
+    for (let i = 0; i < 8; i++) {
+      let point = group(room, 0, 0.084, 0.35);
+      point.rotation.y = (i * PI) / 4;
+      cyl(point, 0, 0, 0.78, 0.29, 1.46, cream, 0.01, 4).rotation.x = PI / 2;
+    }
+    cyl(room, 0, 0.1, 0.35, 0.41, 0.045, brass);
+    box(room, -5, 0.5, -2, 2.7, 0.95, 4.7, mahogany);
+    box(room, -5, 1, -2, 2.55, 0.32, 4.5, cream);
+    box(room, -5, 1.22, -1.44, 2.56, 0.16, 3.45, 0xb72932);
+    box(room, -5, 1.32, -2.88, 2.56, 0.06, 0.2, brass);
+    oval(room, -5, 1.34, -3.65, 1.1, 0.25, 0.55, 0xffefc5);
+    furniture.push([-5, -2, 1.4, 2.37]);
+    box(room, 4.5, 1.24, -1.9, 3.53, 0.21, 2.19, wood);
+    for (let x of [3, 6])
+      for (let z of [-2.72, -1.1])
+        box(room, x, 0.6, z, 0.2, 1.2, 0.2, mahogany);
+    furniture.push([4.5, -1.9, 1.79, 1.13]);
+    box(room, 4.61, 1.36, -1.9, 1.71, 0.04, 1.26, cream);
+    for (let i = 0; i < 5; i++)
+      oval(
+        room,
+        4.23 + 0.18 * i,
+        1.4,
+        -1.76 + 0.27 * sin(i * 2),
+        0.15,
+        0.02,
+        0.13,
+        teal,
+      );
+    cyl(room, 3.25, 1.52, -2.4, 0.124, 0.4, cream);
+    oval(room, 3.25, 1.81, -2.4, 0.08, 0.16, 0.08, brass);
+    cyl(room, 5.9, 1.62, -2.47, 0.15, 0.55, 0x155649, 0.069);
+    box(room, 4.5, 0.58, 0.08, 1.2, 0.2, 1.1, wood);
+    box(room, 4.5, 1, 0.6, 1.14, 1.3, 0.15, mahogany);
+    furniture.push([4.5, 0.08, 0.6, 0.62]);
+    for (let x of [-2, 2]) box(room, x, 1.65, -4.74, 0.19, 3.36, 0.25, wood);
+    box(room, 0, 1.65, -4.72, 2.35, 2.47, 0.13, 0x17283a);
+    mesh(room, new T.TorusGeometry(0.66, 0.091, 7, 24), brass, 0, 1.77, -4.53);
+    for (let i = 0; i < 4; i++)
+      box(room, 0, 1.77, -4.52, 0.095, 1.87, 0.08, brass).rotation.z =
+        (i * PI) / 4;
+    box(room, -5, 0.55, 2.8, 2.2, 1.1, 1.35, wood);
+    for (let x of [-5.7, -4.3]) box(room, x, 0.6, 2.8, 0.18, 1.19, 1.41, brass);
+    furniture.push([-5, 2.8, 1.15, 0.69]);
+    for (let x of [4.45, 5.7]) {
+      cyl(room, x, 0.57, 3, 0.56, 1.14, wood);
+      for (let y of [0.23, 0.93]) cyl(room, x, y, 3, 0.58, 0.103, dark);
+    }
+    furniture.push([5, 3, 1.32, 0.62]);
+    box(room, 0, 0.035, 4.55, 2.18, 0.03, 0.88, brass);
+    bake(room);
+    const homeSign = document.createElement("div");
+    homeSign.textContent = "⌂  Mein Haus";
+    homeSign.style.cssText =
+      "position:absolute;background:#102b38ed;color:#ffe39a;font:bold 13px system-ui;transform:translate(-50%,-100%);border:1px solid #ecb75d;padding:4px 10px;border-radius:12px;pointer-events:none";
+    document.body.append(homeSign);
+    function ownDoor() {
+      return inside
+        ? hypot(pirate.position.x - 100, pirate.position.z - 4.7) < 1.95
+        : nowAt(-6, -4.65, 2.1);
+    }
+    function toggleHouse() {
+      keys.clear();
+      inside = !inside;
+      (inside ? cabin : scene).add(pirate, ring);
+      if (inside) {
+        pirate.position.set(100, 0.06, 3.6);
+        pirate.rotation.y = PI;
+      } else {
+        pirate.position.set(-6, 0.66, -4.15);
+        pirate.rotation.y = 0;
+      }
+      focus.set(pirate.position.x, 0, pirate.position.z);
+      get("map").hidden = inside;
+      get("map").style.display = inside ? "none" : "flex";
+      controls();
+      if (inside)
+        ui.innerHTML =
+          "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> Am Ausgang verlassen</span>";
+    }
+    function roomMove(dx, dz, dt) {
+      const p = pirate.position,
+        k = (dt * 4.7) / (hypot(dx, dz) || 1);
+      function free(x, z) {
+        return (
+          abs(x - 100) < 6.43 &&
+          abs(z) < 4.52 &&
+          !furniture.some(
+            ([a, b, w, h]) =>
+              abs(x - 100 - a) < w + 0.35 && abs(z - b) < h + 0.35,
+          )
+        );
+      }
+      if (free(p.x + dx * k, p.z)) p.x += dx * k;
+      if (free(p.x, p.z + dz * k)) p.z += dz * k;
+      if (dx || dz) {
+        step += dt * 12;
+        pirate.rotation.y = atan2(dx, dz);
+      }
+      ring.position.copy(p);
+      ring.position.y = 0.13;
+      candle.intensity = 6 + 0.48 * sin(t * 11);
+      get("mode").textContent = "Mein Haus";
+    }
+
+    function controls() {
+      document.querySelector("#mode").textContent = aboard
+        ? "Auf See"
+        : "An Land";
+      ui.innerHTML = aboard
+        ? "<span><kbd>W</kbd> Segeln</span><span><kbd>A D</kbd> Ruder</span><span><kbd>S</kbd> Bremsen / zurück</span><span><kbd>E</kbd> Anlegen</span>"
+        : "<span><kbd>W A S D</kbd> Laufen</span><span><kbd>E</kbd> Gespräch / Schiff</span><span><kbd>Mausrad</kbd> Zoom</span>";
+    }
+    controls();
+    function distance() {
+      let p = aboard ? ship.position : pirate.position;
+      return hypot(p.x - 11, p.z);
+    }
+    function interact() {
+      if (menu.open) return;
+      if (aboard && distance() < 5.6) {
+        ship.position.set(13, 0, 0);
+        rudder = angle = speed = ship.rotation.y = 0;
+        scene.add(pirate);
+        pirate.position.set(10, 0.66, 0);
+        pirate.rotation.y = -PI / 2;
+        aboard = false;
+      } else if (!aboard && distance() < 2.9) {
+        swimming = false;
+        stamina = 20;
+        ship.add(pirate);
+        pirate.position.set(0, 1.26, 2.29);
+        pirate.rotation.y = PI;
+        aboard = true;
+      }
+      controls();
+    }
+    addEventListener("keydown", (e) => {
+      if (menu.open) return;
+      if (e.code === "KeyE" && !e.repeat && ownDoor()) {
+        toggleHouse();
+        return;
+      }
+      if (e.code === "KeyK" && marketNear()) {
+        trade();
+        return;
+      }
+      if (e.code === "KeyE" && nowAt(-37, 1, 2.5)) {
+        loot();
+        return;
+      }
+      if (e.code === "KeyH" && !e.repeat) {
+        openDialog(null);
+        return;
+      }
+      if (e.code === "KeyE" && !e.repeat && !aboard && distance() >= 2.9) {
+        const n = nearPerson();
+        if (n) {
+          openDialog(n);
+          return;
+        }
+      }
+      keys.add(e.code);
+      if (!e.repeat && e.code === "KeyE") interact();
+    });
+    addEventListener("keyup", (e) => keys.delete(e.code));
+    addEventListener("blur", () => keys.clear());
+    addEventListener(
+      "wheel",
+      (e) => (zoom = clamp(zoom * Math.exp(e.deltaY * 0.001), 0.59, 2.4)),
+    );
+    function resize() {
+      renderer.setPixelRatio(min(devicePixelRatio, 1.6));
+      renderer.setSize(innerWidth, innerHeight);
+    }
+    resize();
+    addEventListener("resize", resize);
+    function walkable(x, z, margin = 0, water = false) {
+      const pier = x > 3 && x < 11.12 && abs(z) < 0.89;
+      if (!water && !pier && coast(x, z) > -0.52 - margin) return false;
+      if (
+        blocks.some(([u, v, w, h, a = 0]) => {
+          const dx = x - u,
+            dz = z - v;
+          return (
+            abs(dx * cos(a) - dz * sin(a)) < w + (0.32 + margin) &&
+            abs(dx * sin(a) + dz * cos(a)) < h + (0.32 + margin)
+          );
+        })
+      )
+        return false;
+      return !spatial
+        .get(Math.floor(x) * 256 + Math.floor(z))
+        ?.some(
+          ([u, v, w, h]) =>
+            abs(x - u) < w + (0.34 + margin) &&
+            ((x - u) / (w + (0.34 + margin))) ** 2 +
+              ((z - v) / (h + (0.34 + margin))) ** 2 <
+              1,
+        );
+    }
+    function clearSea(x, z, a) {
+      if (hypot(x + 33, z) > 63) return false;
+      for (let n = -3; n <= 3; n++) {
+        let u = x + n * sin(a),
+          v = z - n * cos(a),
+          r = abs(n) == 3 ? 0.74 : 1.21;
+        if (
+          coast(u, v) < r + 0.32 ||
+          (u < 11.17 + r && u > 4 && abs(v) < 1.3 + r)
+        )
+          return false;
+      }
+      return true;
+    }
+    function move(dt) {
+      const dx = Number(keys.has("KeyD")) - Number(keys.has("KeyA")),
+        dz = Number(keys.has("KeyS")) - Number(keys.has("KeyW"));
+      if (inside) roomMove(dx, dz, dt);
+      else if (!aboard) {
+        let p = pirate.position,
+          k = (dt * (swimming ? 1.85 : 4.7)) / (hypot(dx, dz) || 1);
+        const slices = Math.ceil(k / 0.09);
+        for (let j = 0; j < slices; j++) {
+          if (canSwim(p.x + (dx * k) / slices, p.z)) p.x += (dx * k) / slices;
+          if (canSwim(p.x, p.z + (dz * k) / slices)) p.z += (dz * k) / slices;
+        }
+        const pier = p.x > 3 && p.x < 11.14 && abs(p.z) < 0.9;
+        swimming = !pier && coast(p.x, p.z) > 0.27;
+        if (swimming) {
+          stamina = max(0, stamina - dt);
+          p.y = -1.02 + 0.08 * sin(t * 5);
+          if (!stamina) {
+            p.copy(safe);
+            swimming = false;
+            keys.clear();
+            reward("Erschöpft · Zurück an Land", p.x, p.z);
+          }
+        } else {
+          stamina = min(20, stamina + dt * 2);
+          p.y = pier ? 0.66 : ground(p.x, p.z);
+          if (walkable(p.x, p.z)) safe.copy(p);
+        }
+        get("mode").textContent = swimming
+          ? "Schwimmen · " + Math.ceil(stamina) + " s"
+          : stamina < 20
+            ? "Erholung · " + Math.ceil(stamina) + "/20"
+            : "An Land";
+        if (dx || dz) {
+          step += dt * 12;
+          pirate.rotation.y = atan2(dx, dz);
+        }
+        ring.position.copy(p);
+        ring.position.y += 0.07;
+      } else {
+        const p = ship.position;
+        // Slow rudder response and progressive turning as the hull picks up speed.
+        const throttle = dz < 0 ? 7.3 : dz > 0 ? -2.25 : 0;
+        const braking = throttle * speed < 0;
+        speed +=
+          (throttle - speed) *
+          (1 - Math.exp(-dt * (braking ? 1.65 : dz === 0 ? 0.78 : 0.59)));
+        if (!dz && abs(speed) < 0.06) speed = 0;
+        rudder += (dx - rudder) * (1 - Math.exp(-dt * 2.45));
+        const next = angle + rudder * dt * (0.17 + (0.62 * abs(speed)) / 7.3);
+        if (clearSea(p.x, p.z, next)) angle = next;
+        ship.rotation.y = -angle;
+        let x = p.x + sin(angle) * speed * dt,
+          z = p.z - cos(angle) * speed * dt;
+        if (clearSea(x, z, angle)) {
+          p.x = x;
+          p.z = z;
+        } else speed = 0;
+        trail += abs(speed) * dt;
+        if (trail > 0.24) {
+          trail = 0;
+          for (let s of [-1, 1]) {
+            let m = foam.find((o) => o.age > 1);
+            if (!m) break;
+            m.age = 0;
+            m.visible = true;
+            m.position.set(
+              p.x + s * cos(angle) - sin(angle) * 2,
+              0.055,
+              p.z + s * sin(angle) + cos(angle) * 2,
+            );
+            m.vx = s * cos(angle);
+            m.vz = s * sin(angle);
+          }
+        }
+      }
+      ring.visible = !aboard && !swimming;
+      ripples.visible = swimming;
+      if (swimming) {
+        ripples.position.set(pirate.position.x, 0.05, pirate.position.z);
+        ripples.scale.setScalar(1 + 0.25 * sin(t * 5));
+      }
+      ghost.visible =
+        !aboard &&
+        blocks.some(
+          ([x, z, w, h]) =>
+            w > 1 &&
+            abs(x - pirate.position.x) < w &&
+            z - pirate.position.z > h - 0.2 &&
+            z - pirate.position.z < h + 1.9,
+        );
+      let stride = aboard || (!dx && !dz) ? 0 : sin(step);
+      limbs.forEach(
+        (m, i) => (m.rotation.x = stride * (i === 0 || i === 3 ? 0.55 : -0.55)),
+      );
+      if (swimming) {
+        limbs[1].rotation.x = -1.8 + sin(t * 6);
+        limbs[3].rotation.x = -1.8 - sin(t * 6);
+      }
+      body.position.y = abs(stride) * 0.092 + 0.018 * sin(t * 3);
+      for (let m of foam)
+        if (m.visible) {
+          m.age += dt;
+          m.visible = m.age < 1;
+          m.position.x += m.vx * dt;
+          m.position.z += m.vz * dt;
+          m.scale.setScalar((1 - m.age) * 0.21);
+        }
+    }
+    const map = document.querySelector("#map canvas").getContext("2d");
+    function radar() {
+      map.fillStyle = "#085272";
+      map.fillRect(0, 0, 280, 280);
+      map.save();
+      map.translate(140, 140);
+      map.scale(2.07, 2.07);
+      map.beginPath();
+      for (let a = 0; a < tau; a += 0.025)
+        map.lineTo(radius(a) * cos(a), radius(a) * sin(a));
+      map.closePath();
+      map.fillStyle = "#65a349";
+      map.fill();
+      map.strokeStyle = "#ffdb8d";
+      map.lineWidth = 1.6;
+      map.stroke();
+      map.strokeStyle = "#dfca85";
+      map.lineWidth = 1.12;
+      for (const [x, z, u, v] of streets) {
+        map.beginPath();
+        map.moveTo(x + 33, z);
+        map.lineTo(u + 33, v);
+        map.stroke();
+      }
+      for (const [x, z] of homes) {
+        map.fillStyle = "#ab4726";
+        map.fillRect(x + 32, z - 1, 2, 2);
+      }
+      map.fillStyle = "#fff";
+      map.fillRect(37, -1, 7, 2);
+      for (const [x, z] of [
+        [-30, -16],
+        [-24.24, 14],
+        [-39, 1],
+        [0.25, -8],
+      ]) {
+        map.fillStyle = "#f6d899";
+        map.fillRect(x + 32, z - 1, 2, 2);
+      }
+      if (!aboard) {
+        map.fillStyle = "#fff";
+        map.beginPath();
+        map.moveTo(46, -2);
+        map.lineTo(47, 1);
+        map.lineTo(45, 1);
+        map.fill();
+      }
+      let p = aboard ? ship.position : pirate.position;
+      for (let worker of residents)
+        if (worker.hired) {
+          map.fillStyle = "#acffff";
+          map.beginPath();
+          map.arc(
+            worker.actor.getWorldPosition(vec()).x + 33,
+            worker.actor.getWorldPosition(vec()).z,
+            1.55,
+            0,
+            tau,
+          );
+          map.fill();
+        }
+      map.translate(p.x + 33, p.z);
+      map.rotate(aboard ? angle : PI - pirate.rotation.y);
+      map.beginPath();
+      map.moveTo(0, -3.9);
+      map.lineTo(2.8, 2.9);
+      map.lineTo(0, 1.8);
+      map.lineTo(-2.8, 2.9);
+      map.closePath();
+      map.strokeStyle = "#53291a";
+      map.stroke();
+      map.fillStyle = "#ffbd35";
+      map.fill();
+      map.restore();
+      map.fillStyle = "white";
+      map.textAlign = "center";
+      map.font = "bold 22px Georgia";
+      map.fillText("N", 140, 28);
+    }
+    let camZoom = 1;
+    // Each worker has his own work cycle and a single hiring cost.
+    const get = (id) => document.getElementById(id),
+      menu = get("crew");
+    let money = 2400,
+      logs = 0;
+    function worker(shirt, isJack) {
+      const actor = group(scene, 0, 0, 0),
+        torso = group(actor, 0, 0, 0),
+        joints = [];
+      actor.visible = false;
+      actor.scale.setScalar(0.97);
+      for (let s of [-1, 1]) {
+        const leg = group(actor, s * 0.14, 0.61, 0),
+          arm = group(actor, s * 0.31, 1.06, 0);
+        cyl(leg, 0, -0.24, 0, 0.131, 0.51, black);
+        box(leg, 0, -0.51, 0.04, 0.245, 0.21, 0.39, wood);
+        cyl(arm, 0, -0.17, 0, 0.112, 0.38, shirt, 0.145);
+        cyl(arm, 0, -0.42, 0, 0.105, 0.22, 0xcc7d49);
+        joints.push(leg, arm);
+      }
+      cyl(torso, 0, 0.84, 0, 0.305, 0.64, shirt, 0.33);
+      cyl(torso, 0, 0.62, 0, 0.317, 0.108, dark);
+      oval(torso, 0, 1.39, 0, 0.363, 0.37, 0.335, 0xcf8352);
+      for (let i of [-1, 1])
+        oval(torso, i * 0.13, 1.4, 0.301, 0.035, 0.047, 0.02, black);
+      cyl(
+        torso,
+        0,
+        1.59,
+        0,
+        isJack ? 0.51 : 0.346,
+        0.08,
+        isJack ? gold : cream,
+      );
+      cyl(torso, 0, 1.71, 0, 0.342, 0.19, isJack ? 0xd59232 : cream, 0.29);
+      if (!isJack)
+        for (let i of [0.8, 1.02]) cyl(torso, 0, i, 0, 0.34, 0.075, cream);
+      const cargo = group(actor, 0, 1, 0.5),
+        tool = group(joints[3], 0, -0.47, 0);
+      bake(torso);
+      return { actor, joints, cargo, tool, hired: false, time: 0 };
+    }
+    // A small shared walking grid. Prefer the painted trails and use the
+    // captain's collisions even for the diagonal steps between grid points.
+    const paths = new Map(),
+      cell = 0.5;
+    const nodeAt = (i, j) => paths.get(i * 256 + j);
+    for (let i = -160; i <= 22; i++)
+      for (let j = -91; j <= 91; j++) {
+        const x = i * cell,
+          z = j * cell;
+        if (walkable(x, z, 0.065))
+          paths.set(i * 256 + j, {
+            x,
+            z,
+            i,
+            j,
+            cost: 1 + min(3, max(0, road(x, z) - 0.75) * 2),
+            links: [],
+          });
+      }
+    function segment(a, b) {
+      const n = Math.ceil(hypot(a.x - b.x, a.z - b.z) / 0.09);
+      for (let k = 1; k <= n; k++)
+        if (
+          !walkable(
+            a.x + ((b.x - a.x) * k) / n,
+            a.z + ((b.z - a.z) * k) / n,
+            0.056,
+          )
+        )
+          return false;
+      return true;
+    }
+    for (const a of paths.values()) {
+      for (const [di, dj] of [
+        [0, 1],
+        [1, 0],
+        [1, 1],
+        [1, -1],
+      ]) {
+        const b = nodeAt(a.i + di, a.j + dj);
+        if (!b || !segment(a, b)) continue;
+        const cost = (a.cost + b.cost) * 0.5 * hypot(di, dj);
+        a.links.push([b, cost]);
+        b.links.push([a, cost]);
+      }
+    }
+    function nearest(x, z) {
+      const i = Math.round(x / cell),
+        j = Math.round(z / cell);
+      for (let r = 0; r < 7; r++)
+        for (let u = -r; u <= r; u++)
+          for (let v = -r; v <= r; v++) {
+            const a = nodeAt(i + u, j + v);
+            if (a && (!walkable(x, z) || segment({ x, z }, a))) return a;
+          }
+    }
+    function route(start, goal) {
+      const open = new Set([start]),
+        prev = new Map(),
+        cost = new Map([[start, 0]]);
+      while (open.size) {
+        let a,
+          score = Infinity;
+        for (const n of open) {
+          const value = cost.get(n) + hypot(goal.i - n.i, goal.j - n.j);
+          if (value < score) {
+            a = n;
+            score = value;
+          }
+        }
+        if (a === goal) {
+          const result = [];
+          for (let n = a; n; n = prev.get(n)) result.unshift(n);
+          return result;
+        }
+        open.delete(a);
+        for (const [b, weight] of a.links) {
+          const g = cost.get(a) + weight;
+          if (g >= (cost.get(b) ?? Infinity)) continue;
+          cost.set(b, g);
+          prev.set(b, a);
+          open.add(b);
+        }
+      }
+      return [];
+    }
+    const residents = [];
+    function resident(npc, stops, pace) {
+      const itinerary = stops.map(([x, z]) => nearest(x, z));
+      const first = itinerary[0];
+      Object.assign(npc, {
+        itinerary,
+        pace,
+        stop: 0,
+        wait: 0,
+        steps: 0,
+        route: [],
+        ready: false,
+      });
+      npc.actor.position.set(first.x, ground(first.x, first.z), first.z);
+      npc.actor.visible = true;
+      animateCrew(npc, 0, false, false, 0);
+      residents.push(npc);
+    }
+    // Each person keeps their appearance and skills when they change occupations.
+    const citizens = [
+      [
+        "Tomás",
+        0x268741,
+        [5, 2, 3],
+        [
+          [-2, 1],
+          [1, 4],
+          [-2, 3],
+          [-3, 0],
+        ],
+      ],
+      [
+        "Bruno",
+        0x1c65af,
+        [2, 5, 3],
+        [
+          [3, -1],
+          [6, 0],
+          [2, 0],
+          [1, -3],
+        ],
+      ],
+      [
+        "Isabel",
+        0xbc4257,
+        [2, 3, 5],
+        [
+          [-1, -4],
+          [-3, -2],
+          [-7, -2.5],
+          [0, -1],
+        ],
+      ],
+      [
+        "Rafael",
+        0xe57226,
+        [4, 4, 2],
+        [
+          [-1, 6],
+          [0, 9],
+          [-15, 8],
+          [-3, 8],
+        ],
+      ],
+      [
+        "María",
+        0x854ab2,
+        [3, 2, 5],
+        [
+          [-11, 3],
+          [-16, 8],
+          [-20, 4],
+          [-12, -2.5],
+        ],
+      ],
+      [
+        "León",
+        0x159a9a,
+        [3, 5, 1],
+        [
+          [-15, -2.5],
+          [-3, -2.5],
+          [2, 1],
+        ],
+      ],
+      [
+        "Sofía",
+        0xe09a2d,
+        [4, 2, 4],
+        [
+          [-23, 9],
+          [-26, 8],
+          [-32, 8],
+          [-23, 8],
+        ],
+      ],
+      [
+        "Nelson",
+        0x3862aa,
+        [4, 4, 1],
+        [
+          [-20, -10],
+          [-29, -12],
+          [-20, -4],
+        ],
+      ],
+      [
+        "Inés",
+        0xd83b26,
+        [2, 4, 5],
+        [
+          [-36, -12],
+          [-45, -11],
+          [-30, -12],
+        ],
+      ],
+      [
+        "Joaquín",
+        0x3b9776,
+        [5, 2, 2],
+        [
+          [-45, 6],
+          [-45, -10],
+          [-53, -12],
+        ],
+      ],
+      [
+        "Amalia",
+        0xb94863,
+        [3, 1, 5],
+        [
+          [-51, 8],
+          [-56, 8],
+          [-45, 7],
+        ],
+      ],
+      [
+        "Diego",
+        0x446bad,
+        [3, 5, 3],
+        [
+          [-51, -12],
+          [-58, -12],
+          [-45, -9],
+        ],
+      ],
+      [
+        "Pilar",
+        0xb28b24,
+        [5, 3, 2],
+        [
+          [-20, 16],
+          [-20, 23],
+          [-34, 23],
+        ],
+      ],
+      [
+        "Benito",
+        0xcc6141,
+        [4, 1, 4],
+        [
+          [-42, 23],
+          [-45, 16],
+          [-45, 9],
+        ],
+      ],
+      [
+        "Camila",
+        0x14887b,
+        [1, 4, 5],
+        [
+          [-34, -23],
+          [-21, -23],
+          [-20, -13],
+        ],
+      ],
+      [
+        "Mateo",
+        0x853980,
+        [3, 5, 2],
+        [
+          [-43, -23],
+          [-45, -16],
+          [-30, -12],
+        ],
+      ],
+      [
+        "Luz",
+        0xff9029,
+        null,
+        [
+          [0.5, 3],
+          [-2, 3.5],
+          [-3, 1.5],
+          [1.5, 2],
+        ],
+      ],
+      [
+        "Nico",
+        0x2c99cc,
+        null,
+        [
+          [-3, 2],
+          [1, 3.5],
+          [-1, 4],
+          [-2, 1],
+        ],
+      ],
+      [
+        "Paco",
+        0xe65443,
+        null,
+        [
+          [-13, 7],
+          [-17, 6],
+          [-19, 8],
+          [-12, 8],
+        ],
+      ],
+      [
+        "Alba",
+        0x62b339,
+        null,
+        [
+          [-16, 6],
+          [-13, 8],
+          [-18, 9],
+        ],
+      ],
+      [
+        "Sol",
+        0xd15194,
+        null,
+        [
+          [-49, 7],
+          [-43, 8],
+          [-46, 10],
+        ],
+      ],
+      [
+        "Hugo",
+        0x2182ac,
+        null,
+        [
+          [-46, 9],
+          [-52, 8],
+          [-44, 7],
+        ],
+      ],
+      [
+        "Mila",
+        0xff9c26,
+        null,
+        [
+          [-24, -11],
+          [-21, -13],
+          [-20, -8],
+        ],
+      ],
+      [
+        "Luis",
+        0xca3528,
+        null,
+        [
+          [-22, -12],
+          [-20, -9],
+          [-21, -14],
+        ],
+      ],
+    ];
+    citizens.forEach(([name, shirt, skills, stops], i) => {
+      const npc = worker(shirt, i % 2 === 0);
+      Object.assign(npc, { name, skills, child: !skills });
+      if (!skills) {
+        npc.actor.scale.setScalar(0.65);
+        // Give the young runners their own proportions, hairstyle and a quicker gait.
+        for (let arm of npc.joints) arm.scale.y = 0.88;
+        oval(
+          npc.actor,
+          0,
+          1.69,
+          -0.08,
+          0.42,
+          0.29,
+          0.41,
+          i % 2 ? 0x622d1a : 0x46241d,
+        );
+        if (i % 2 === 0)
+          oval(npc.actor, 0, 1.84, -0.39, 0.184, 0.193, 0.19, 0x532d14);
+      } else if (i % 3 === 1) {
+        box(npc.actor, 0, 1.21, 0.26, 0.33, 0.12, 0.22, 0xf1ad27);
+      }
+      resident(
+        npc,
+        stops,
+        skills ? 1.15 + 0.13 * (i % 5) : 2.2 + 0.16 * (i % 3),
+      );
+    });
+    function stroll(npc, dt) {
+      if (npc.ready) return;
+      const p = npc.actor.position;
+      if (npc.wait > 0) {
+        npc.wait -= dt;
+        return;
+      }
+      if (!npc.route.length) {
+        npc.stop = (npc.stop + 1) % npc.itinerary.length;
+        const dest = npc.hired ? npc.job : npc.itinerary[npc.stop];
+        npc.route = route(nearest(p.x, p.z), dest);
+        if (!npc.route.length) {
+          npc.wait = 1;
+          return;
+        }
+        if (npc.hired) npc.route.push(npc.workplace);
+      }
+      let budget = dt * (npc.hired ? 2.8 : npc.pace);
+      while (npc.route.length && budget > 0) {
+        let to = npc.route[0],
+          dx = to.x - p.x,
+          dz = to.z - p.z,
+          d = hypot(dx, dz);
+        if (d < 0.0001) {
+          npc.route.shift();
+          continue;
+        }
+        const step = min(budget, d);
+        p.x += (step * dx) / d;
+        p.z += (step * dz) / d;
+        budget -= step;
+        npc.steps += step * 5.3;
+        const yaw = npc.actor.rotation.y,
+          delta = atan2(dx, dz) - yaw;
+        npc.actor.rotation.y += atan2(sin(delta), cos(delta)) * min(1, dt * 10);
+        if (step === d) npc.route.shift();
+      }
+      const stride = 0.49 * sin(npc.steps);
+      p.y =
+        (p.x > 3 && abs(p.z) < 0.9 ? 0.66 : ground(p.x, p.z)) +
+        0.058 * abs(stride);
+      animateCrew(npc, stride, false, false, 0);
+      if (!npc.route.length) {
+        animateCrew(npc, 0, false, false, 0);
+        if (npc.hired) npc.ready = true;
+        else npc.wait = npc.child ? 0.12 + rnd() * 0.55 : 0.7 + rnd() * 2.1;
+      }
+    }
+    const deckSpots = [
+      [-0.47, -2.05],
+      [0.47, -2.05],
+      [-0.67, -0.83],
+      [0.67, -0.83],
+      [-0.68, 0.35],
+      [0.68, 0.35],
+      [-0.5, 1.63],
+    ];
+    const jobs = [
+      {
+        title: "Holzfällerei",
+        slots: [
+          [2, 6],
+          [-5, 12],
+          [-7, 5],
+        ],
+      },
+      { title: "Matrose", slots: deckSpots.map(() => [10.5, 0]) },
+      {
+        title: "Markthandel",
+        slots: [
+          [-5, 2.5],
+          [-6.5, 2.5],
+          [-8, 2.5],
+        ],
+      },
+    ];
+    const employees = (role) => residents.filter((n) => n.role === role);
+    function freeSlot(role) {
+      return jobs[role].slots.findIndex(
+        (_, i) => !employees(role).some((n) => n.slot === i),
+      );
+    }
+    const aboardCount = () => employees(1).length;
+    function refresh() {
+      get("coins").textContent = money.toLocaleString("de-CH", {
+        maximumFractionDigits: 2,
+      });
+      get("timber").textContent = logs;
+      get("hire").textContent =
+        "Schiff " + aboardCount() + "/" + deckSpots.length + " · Bilanz H";
+    }
+    let candidate = null,
+      role = 0;
+    function nearPerson() {
+      if (inside || aboard || swimming) return null;
+      let best = 2.8,
+        found = null;
+      for (const n of residents) {
+        if (n.child || n.actor.parent === ship) continue;
+        const d = n.actor.position.distanceTo(pirate.position);
+        if (d < best && segment(pirate.position, n.actor.position)) {
+          found = n;
+          best = d;
+        }
+      }
+      return found;
+    }
+    function openDialog(n) {
+      keys.clear();
+      candidate = n;
+      get("choices").hidden = !n;
+      get("roster").replaceChildren();
+      get("reply").textContent = "";
+      if (n) {
+        get("subtitle").textContent =
+          "Eignung · " + money.toFixed(2) + " Gold verfügbar";
+        get("person").textContent = n.name;
+        choose(n.hired ? n.role : n.skills.indexOf(max(...n.skills)));
+      } else {
+        get("subtitle").textContent = "Port Fortuna · Mannschaft";
+        get("person").textContent =
+          "Crew und Bilanz · " + aboardCount() + " / " + deckSpots.length;
+        roster();
+      }
+      menu.showModal();
+    }
+    function terms(n, i) {
+      return 5 + n.skills[i] * 2 + i;
+    }
+    function choose(i) {
+      role = i;
+      const n = candidate,
+        j = jobs[i],
+        full = freeSlot(i) < 0;
+      get("roles").replaceChildren();
+      jobs.forEach((job, k) => {
+        const b = document.createElement("button"),
+          stars = document.createElement("em");
+        b.type = "button";
+        b.textContent =
+          job.title + " · " + employees(k).length + "/" + job.slots.length;
+        b.setAttribute("aria-pressed", String(k === i));
+        stars.textContent =
+          "★".repeat(n.skills[k]) + "☆".repeat(5 - n.skills[k]);
+        b.append(stars);
+        b.onclick = () => choose(k);
+        get("roles").append(b);
+      });
+      get("info").textContent = [
+        7 +
+          n.skills[0] +
+          " Holz je Baum in 10 Minuten. Ich suche selbst den nächsten freien Baum.",
+        "Ich bleibe an Bord. Mein Dienst bringt kein Gold ein.",
+        "Ich betreue den Marktstand. Holz verkaufst du selbst mit K. Derzeit bringt dieser Job keine Einnahmen.",
+      ][i];
+      get("deal").style.display = n.hired || full ? "none" : "flex";
+      get("price").value = terms(n, i);
+      get("price").max = 1000;
+      get("reply").textContent = n.hired
+        ? jobs[n.role].title + " · " + n.wage + " Gold/h"
+        : full
+          ? i === 1
+            ? "Alle sieben Plätze auf dem Schiff sind besetzt."
+            : "Alle Arbeitsplätze sind besetzt."
+          : "Mein Stundenlohn liegt bei " + terms(n, i) + " Gold.";
+    }
+    get("deal").onsubmit = (e) => {
+      e.preventDefault();
+      const n = candidate,
+        price = Number(get("price").value);
+      if (
+        !menu.open ||
+        !n ||
+        n.child ||
+        n.hired ||
+        aboard ||
+        !Number.isSafeInteger(price) ||
+        price <= 0 ||
+        price > 1000
+      )
+        return;
+      const slot = freeSlot(role);
+      if (slot < 0) {
+        choose(role);
+        return;
+      }
+      if (price < terms(n, role) - 1) {
+        get("reply").textContent =
+          "Das ist mir zu wenig. Für " +
+          (terms(n, role) - 1) +
+          " Gold pro Stunde bin ich dabei.";
+        return;
+      }
+      hire(n, role, price);
+      refresh();
+      saveGame();
+      menu.close();
+      reward(
+        n.name + " · " + price + " Gold/h",
+        n.actor.position.x,
+        n.actor.position.z,
+      );
+    };
+    function hire(n, role, price, preferred) {
+      const slot = freeSlot(role),
+        [x, z] = jobs[role].slots[slot];
+      Object.assign(n, {
+        hired: true,
+        ready: false,
+        wage: price,
+        worked: 0,
+        role,
+        slot,
+        job: nearest(x, z),
+        workplace: { x, z },
+        wait: 0,
+        route: [],
+        time: 0,
+      });
+      if (role === 0) {
+        findTree(n, preferred);
+        beam(n.cargo, [-0.75, 0, 0], [0.75, 0, 0], 0.228, wood);
+        beam(n.tool, [0, 0, -0.2], [0, 0, 0.77], 0.048, wood);
+        box(n.tool, 0, 0.05, 0.65, 0.14, 0.42, 0.28, 0xbfcbd4);
+      } else {
+        box(n.cargo, 0, 0, 0.12, 0.81, 0.75, 0.69, 0xb9682d);
+        for (let i of [-1, 1])
+          box(n.cargo, i * 0.29, 0, 0.12, 0.085, 0.78, 0.71, cream);
+        if (role === 1 && slot % 2 === 0) {
+          cyl(n.tool, 0, 0, 0.1, 0.1, 0.24, wood);
+          cyl(n.tool, 0, 0.11, 0.1, 0.111, 0.04, cream);
+        } else {
+          beam(n.tool, [0, 0.85, 0], [0, -0.66, 0.38], 0.039, wood);
+          box(n.tool, 0, -0.67, 0.4, 0.59, 0.16, 0.21, cream);
+        }
+      }
+    }
+    get("close").onclick = () => menu.close();
+    get("hire").onclick = () => openDialog(null);
+    refresh();
+    function animateCrew(npc, walk, carry, tool, stroke) {
+      npc.cargo.visible = carry;
+      npc.tool.visible = tool;
+      const [l, a, r, b] = npc.joints;
+      l.rotation.x = walk;
+      r.rotation.x = -walk;
+      a.rotation.x = carry ? -1.46 : -walk;
+      b.rotation.x = carry ? -1.46 : tool ? stroke : walk;
+    }
+    const rewards = [];
+    function staffLabels() {
+      const placed = [];
+      const centre = ship.position.clone().project(cam);
+      const offset = 37 + (2.4 * innerHeight) / (cam.top - cam.bottom);
+      for (const n of residents) {
+        if (!n.hired) {
+          n.tag?.remove();
+          n.tag = null;
+          continue;
+        }
+        if (!n.tag) {
+          n.tag = document.createElement("span");
+          n.tag.style.cssText =
+            "position:absolute;pointer-events:none;background:#052736df;border:1px solid #58e9dd;color:#d1fff8;font:bold 11px system-ui;padding:2px 5px;border-radius:8px;transform:translate(-50%,-100%)";
+          document.body.append(n.tag);
+        }
+        const p = n.actor.getWorldPosition(vec());
+        p.y += 1.98;
+        p.project(cam);
+        n.tag.hidden = aboard || inside || abs(p.x) > 1 || abs(p.y) > 1;
+        if (n.tag.hidden) continue;
+        n.tag.textContent = n.name;
+        let x = ((p.x + 1) * innerWidth) / 2,
+          y = ((1 - p.y) * innerHeight) / 2;
+        if (n.actor.parent === ship) {
+          const right = n.slot % 2;
+          x = (centre.x + 1) * innerWidth * 0.5 + (right ? offset : -offset);
+          y =
+            (1 - centre.y) * innerHeight * 0.5 +
+            (Math.floor(n.slot / 2) - 2) * 22;
+        }
+        while (placed.some(([u, v]) => abs(u - x) < 59 && abs(v - y) < 19))
+          y -= 19;
+        placed.push([x, y]);
+        n.tag.style.left = x + "px";
+        n.tag.style.top = y + "px";
+      }
+    }
+    function reward(label, x, z) {
+      const badge = document.createElement("div");
+      badge.style.cssText =
+        "position:absolute;pointer-events:none;transform:translate(-50%,-100%);background:#082b3bde;color:#ffda85;padding:5px 10px;border-radius:16px;font:bold 14px system-ui";
+      badge.textContent = label;
+      document.body.append(badge);
+      rewards.push({ badge, point: vec(x, 2.55, z), born: t });
+    }
+    function showRewards() {
+      for (let i = rewards.length - 1; i >= 0; i--) {
+        const { badge, point, born } = rewards[i],
+          age = t - born;
+        if (age > 1.65) {
+          badge.remove();
+          rewards.splice(i, 1);
+          continue;
+        }
+        const p = point.clone().project(cam);
+        badge.style.left = (p.x + 1) * innerWidth * 0.5 + "px";
+        badge.style.top = (1 - p.y) * innerHeight * 0.5 - age * 18 + "px";
+        badge.style.opacity = clamp(2.65 - 1.6 * age);
+      }
+    }
+    const FELL_SECONDS = 600,
+      REGROW_MS = 10 * 3600000,
+      UNIT_PRICE = 4;
+    const saveKey = "port-fortuna-economy-v1";
+    let lastCheck = 0,
+      nextSave = 0,
+      treasureTime = 0,
+      saveError = false;
+    const chest = group(scene, -37, ground(-37, 1), 1);
+    box(chest, 0, 0.41, 0, 1.48, 0.82, 0.86, wood);
+    const lid = group(chest, 0, 0.83, -0.43);
+    box(lid, 0, 0.16, 0.43, 1.5, 0.33, 0.9, 0xd37726);
+    for (const s of [-0.46, 0.46]) {
+      box(chest, s, 0.41, 0, 0.122, 0.86, 0.92, gold);
+      box(lid, s, 0.16, 0.43, 0.13, 0.37, 0.94, gold);
+    }
+    box(chest, 0, 0.72, 0.48, 0.28, 0.33, 0.12, gold);
+    function nowAt(x, z, range) {
+      return (
+        !aboard &&
+        !swimming &&
+        hypot(pirate.position.x - x, pirate.position.z - z) < range
+      );
+    }
+    function marketNear() {
+      return nowAt(-6, 1, 4);
+    }
+    function loot() {
+      if (!nowAt(-37, 1, 2.5) || Date.now() < treasureTime) return;
+      treasureTime = Date.now() + 3600000;
+      money += 120;
+      reward("+120 Gold", -37, 1);
+      refresh();
+      saveGame();
+    }
+    function sell(count, rate = UNIT_PRICE) {
+      const qty = min(logs, Math.floor(count));
+      if (qty < 1) return;
+      logs -= qty;
+      money += qty * rate;
+      refresh();
+      return qty * rate;
+    }
+    function trade() {
+      if (!marketNear()) return;
+      if (!menu.open) openDialog(null);
+      get("subtitle").textContent = "Port Fortuna · Marktplatz";
+      get("person").textContent = "Holz verkaufen";
+      get("roster").innerHTML =
+        "<article>" +
+        logs +
+        " Holz im Lager · " +
+        UNIT_PRICE +
+        " Gold pro Holz</article>";
+      for (const amount of [...new Set([1, min(10, logs), logs])]) {
+        if (amount < 1 || amount > logs) continue;
+        const button = document.createElement("button");
+        button.style.margin = "4px";
+        button.textContent =
+          amount + " Holz für " + amount * UNIT_PRICE + " Gold";
+        button.onclick = () => {
+          const sum = sell(amount);
+          saveGame();
+          trade();
+          get("reply").textContent = "Verkauft · +" + sum + " Gold";
+        };
+        get("roster").append(button);
+      }
+      get("reply").textContent = logs
+        ? "Du erhältst den Erlös sofort."
+        : "Das Lager ist leer. Holzfäller liefern nach zehn Minuten pro Baum.";
+    }
+    function timeLabel(s) {
+      s = max(0, Math.ceil(s));
+      return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+    function hourly() {
+      return residents.reduce((sum, n) => sum + (n.hired ? n.wage : 0), 0);
+    }
+    function release(n) {
+      if (n.tree) n.tree.taken = null;
+      if (n.actor.parent === ship) {
+        scene.add(n.actor);
+        n.actor.position.set(10, 0.66, 0);
+      }
+      n.actor.scale.setScalar(0.97);
+      n.tool.clear();
+      n.cargo.clear();
+      animateCrew(n, 0, false, false, 0);
+      Object.assign(n, {
+        hired: false,
+        role: null,
+        slot: null,
+        wage: 0,
+        tree: null,
+        ready: false,
+        time: 0,
+        wait: 0,
+        route: [],
+      });
+      refresh();
+      saveGame();
+    }
+    const HOUR = 3600;
+    function pay(n, dt) {
+      // Keep a full unpaid hour pending. Only this worker pauses if gold runs out.
+      if (n.worked < HOUR) n.worked += dt;
+      while (n.worked >= HOUR - 1e-8) {
+        if (money < n.wage) {
+          n.worked = HOUR;
+          return false;
+        }
+        n.worked = max(0, n.worked - HOUR);
+        money -= n.wage;
+        refresh();
+        saveGame();
+      }
+      return true;
+    }
+    function economyPanel() {
+      const cost = hourly(),
+        area = document.createElement("section");
+      area.className = "forecast";
+      area.innerHTML =
+        "<small>Schätzung für die nächste Spielstunde</small>" +
+        "<div>Automatische Einnahmen <b>0 Gold</b></div>" +
+        "<div>Stundenlöhne <b>−" +
+        cost +
+        " Gold</b></div>" +
+        '<div class="total">Saldo <b style="color:' +
+        (cost ? "#ffad83" : "#91f9d0") +
+        '">' +
+        (cost ? "−" + cost : "0") +
+        " Gold</b></div>" +
+        "<p>" +
+        logs +
+        " Holz im Lager. Eigene Verkäufe und Beute sind in der Schätzung nicht enthalten.</p>";
+      if (money < cost)
+        area.innerHTML +=
+          '<p style="color:#ffad83">Bei fehlendem Gold pausiert die betroffene Person bis zur Zahlung.</p>';
+      return area;
+    }
+    function roster() {
+      const area = get("roster");
+      area.append(economyPanel());
+      const total = hourly();
+      get("subtitle").textContent =
+        "Mannschaft · " + total + " Gold pro Stunde";
+      for (const n of residents.filter((p) => p.hired)) {
+        const row = document.createElement("article"),
+          line = document.createElement("div");
+        line.textContent =
+          n.name + " · " + jobs[n.role].title + " · " + n.wage + " Gold/h";
+        const detail = document.createElement("p");
+        const status = !n.ready
+          ? "Auf dem Weg"
+          : n.role === 0
+            ? "Baum fällt in " + timeLabel(FELL_SECONDS - n.time)
+            : n.role === 1
+              ? "An Bord"
+              : "Am Marktstand";
+        detail.textContent =
+          n.worked >= HOUR
+            ? "Lohn ausstehend · Arbeit pausiert"
+            : status + " · Lohn in " + timeLabel(HOUR - n.worked) + " Min.";
+        const end = document.createElement("button");
+        end.textContent = "Entlassen";
+        end.disabled = aboard;
+        end.onclick = () => {
+          if (end.textContent === "Bestätigen") {
+            release(n);
+            menu.close();
+            openDialog(null);
+          } else end.textContent = "Bestätigen";
+        };
+        row.append(line, detail, end);
+        area.append(row);
+      }
+      get("reply").textContent =
+        (saveError ? "Speichern im Browser nicht möglich. " : "") +
+        "Der Lohn wird nach jeder vollen Spielstunde pro Person abgezogen. Holz verkaufst du selbst mit K am Marktstand. Bei der Ruine westlich des Hafens liegt eine Truhe.";
+    }
+    // A stump keeps the small trunk collision. A tree can have only one active cutter.
+    function setGrowth(tree, deadline) {
+      tree.until = deadline;
+      tree.trunk.visible = tree.crown.visible = !deadline;
+      tree.stump.visible = !!deadline;
+    }
+    function regrow(now) {
+      for (const tree of forest)
+        if (tree.until && tree.until <= now) setGrowth(tree, 0);
+      lid.rotation.x = now < treasureTime ? -1.18 : 0;
+    }
+    function findTree(n, preferred) {
+      const p = n.actor.position,
+        start = nearest(p.x, p.z);
+      const trees = forest.filter((tree) => !tree.until && !tree.taken);
+      const dist = (tree) =>
+        tree === preferred ? -1 : hypot(tree.x - p.x, tree.z - p.z);
+      trees.sort((a, b) => dist(a) - dist(b));
+      for (const tree of trees) {
+        const { x, z } = tree;
+        const options = [];
+        for (let i = Math.floor(x * 2) - 3; i <= x * 2 + 3; i++)
+          for (let j = Math.floor(z * 2) - 3; j <= z * 2 + 3; j++) {
+            const node = nodeAt(i, j);
+            if (!node) continue;
+            const d = hypot(node.x - x, node.z - z);
+            if (d >= 0.74 && d <= 1.22) options.push(node);
+          }
+        options.sort(
+          (a, b) => hypot(p.x - a.x, p.z - a.z) - hypot(p.x - b.x, p.z - b.z),
+        );
+        for (let node of options) {
+          const way = route(start, node);
+          if (!way.length) continue;
+          tree.taken = n;
+          n.tree = tree;
+          n.job = n.workplace = node;
+          n.route = way;
+          n.ready = false;
+          n.wait = 0;
+          return true;
+        }
+      }
+      n.wait = 5;
+      return false;
+    }
+    function chop(n, dt) {
+      n.time += dt;
+      const tree = n.tree,
+        p = n.actor.position;
+      n.actor.rotation.y = atan2(tree.x - p.x, tree.z - p.z);
+      animateCrew(n, 0, false, true, -0.62 - 0.92 * sin(t * 5));
+      if (n.time < FELL_SECONDS) return;
+      const quantity = 7 + n.skills[0];
+      logs += quantity;
+      reward("+" + quantity + " Holz", tree.x, tree.z);
+      setGrowth(tree, Date.now() + REGROW_MS);
+      tree.taken = null;
+      n.tree = null;
+      n.time = 0;
+      n.ready = false;
+      animateCrew(n, 0, false, false, 0);
+      findTree(n);
+      refresh();
+      saveGame();
+    }
+    function deck(n) {
+      const m = n.actor;
+      if (m.parent !== ship) ship.add(m);
+      const [x, z] = deckSpots[n.slot];
+      m.scale.setScalar(0.79);
+      m.position.set(
+        x,
+        1.14 + 0.45 * (z / 3.5) ** 4 + 0.019 * sin(t * 4 + n.slot),
+        z,
+      );
+      m.rotation.y = (x > 0 ? -1 : 1) * (1.47 + 0.17 * sin(t + n.slot));
+      const mug = n.slot % 2 === 0;
+      animateCrew(
+        n,
+        0,
+        false,
+        true,
+        mug
+          ? -1.15 - 0.94 * Math.max(0, sin(t * 1.4 + n.slot))
+          : -0.35 + 0.31 * sin(t * 4 + n.slot),
+      );
+    }
+    function saveGame() {
+      try {
+        localStorage.setItem(
+          saveKey,
+          JSON.stringify({
+            money,
+            logs,
+            treasureTime,
+            regrowth: forest.map((tree) => tree.until),
+            staff: residents
+              .filter((n) => n.hired)
+              .map((n) => ({
+                name: n.name,
+                role: n.role,
+                wage: n.wage,
+                worked: n.worked,
+                time: n.time,
+                tree: forest.indexOf(n.tree),
+                x: n.actor.position.x,
+                z: n.actor.position.z,
+                ready: n.ready,
+              })),
+          }),
+        );
+      } catch {
+        saveError = true;
+      }
+    }
+    function restore() {
+      try {
+        const s = JSON.parse(localStorage.getItem(saveKey));
+        if (!s) return;
+        money = s.money;
+        logs = s.logs;
+        treasureTime = s.treasureTime;
+        forest.forEach((tree, i) => setGrowth(tree, s.regrowth[i] || 0));
+        regrow(Date.now());
+        for (const entry of s.staff) {
+          const n = residents.find((p) => p.name === entry.name);
+          if (
+            !n ||
+            n.child ||
+            n.hired ||
+            !jobs[entry.role] ||
+            freeSlot(entry.role) < 0
+          )
+            continue;
+          if (entry.role !== 1 && walkable(entry.x, entry.z))
+            n.actor.position.set(entry.x, ground(entry.x, entry.z), entry.z);
+          hire(n, entry.role, entry.wage, forest[entry.tree]);
+          n.worked = entry.worked ?? 0;
+          if (entry.role === 1 && entry.ready) n.ready = true;
+          if (entry.role !== 0 || n.tree === forest[entry.tree])
+            n.time = entry.time;
+        }
+        refresh();
+      } catch {
+        saveError = true;
+      }
+    }
+    addEventListener("pagehide", saveGame);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) saveGame();
+      else regrow(Date.now());
+    });
+    function work(dt) {
+      blades.rotation.z -= dt * 0.59;
+      beacon.rotation.y += dt * 1.8;
+      if (t >= lastCheck) {
+        lastCheck = t + 1;
+        regrow(Date.now());
+        refresh();
+      }
+      for (const n of residents) {
+        if (!n.hired) {
+          stroll(n, dt);
+          continue;
+        }
+        if (!pay(n, dt)) {
+          animateCrew(n, 0, false, false, 0);
+          continue;
+        }
+        if (n.role === 0 && !n.tree) {
+          n.wait -= dt;
+          if (n.wait <= 0) findTree(n);
+          continue;
+        }
+        if (!n.ready) stroll(n, dt);
+        if (!n.ready) continue;
+        if (n.role === 0) chop(n, dt);
+        else if (n.role === 1) deck(n);
+        else {
+          const p = n.workplace;
+          n.actor.position.set(p.x, 0.66, p.z + 0.36 * sin(t * 1.5) ** 2);
+          n.actor.rotation.y = sin(t * 0.9) > 0 ? 0 : PI;
+          animateCrew(
+            n,
+            0.22 * sin(t * 5),
+            logs > 0 && sin(t * 0.9) > 0,
+            false,
+            0,
+          );
+        }
+      }
+      if (t >= nextSave) {
+        nextSave = t + 5;
+        saveGame();
+      }
+    }
+    // Two neighbourhood games of catch. The ball travels between the moving children.
+    const games = [
+      [16, 17],
+      [20, 21],
+    ].map(([a, b]) => ({
+      a: residents[a],
+      b: residents[b],
+      ball: oval(scene, 0, 0, 0, 0.165, 0.165, 0.165, 0xffc336),
+    }));
+    function playCatch() {
+      for (let { a, b, ball } of games) {
+        const u = (t * 0.72) % 2,
+          phase = u < 1 ? u : 2 - u;
+        ball.position.lerpVectors(a.actor.position, b.actor.position, phase);
+        ball.position.y += 0.71 + 3.9 * phase * (1 - phase);
+        a.joints[1].rotation.x = -0.5 - 1.7 * max(0, 1 - 4 * phase);
+        b.joints[3].rotation.x = -0.5 - 1.7 * max(0, 4 * phase - 3);
+      }
+    }
+    restore();
+    const visiblePeople = [pirate, ...residents.map((n) => n.actor)];
+    const timer = new T.Clock();
+    function frame() {
+      const elapsed = timer.getDelta(),
+        dt = min(0.1, elapsed);
+      if (menu.open || document.hidden) {
+        requestAnimationFrame(frame);
+        return;
+      }
+      clock.value = t += min(elapsed, 1);
+      work(min(elapsed, 1));
+      playCatch();
+      move(dt);
+      ship.position.y = 0.064 * sin(t * 2);
+      ship.rotation.z = 0.029 * sin(t * 1.72) - rudder * speed * 0.009;
+      ship.rotation.x = 0.012 * cos(t * 1.8);
+      smoke.forEach((m, i) => {
+        const u = (t * 0.33 + i / 9) % 1;
+        m.position.set(-4.33 + u * u * 1.32, 5.58 + u * 2.1, -8.18 + u * 0.28);
+        m.scale.setScalar(0.14 + 0.39 * u);
+        m.material.opacity = 0.38 * (1 - u);
+      });
+      for (let f of flags) {
+        let p = f.geometry.attributes.position;
+        for (let i = 0; i < p.count; i++) {
+          let x = p.getX(i);
+          p.setZ(i, x * 0.14 * sin(x * 5 - t * 6));
+        }
+        p.needsUpdate = true;
+      }
+      for (let s of sails) {
+        s.material.opacity = aboardCount() ? (aboard ? 0.62 : 0.34) : 1;
+        s.scale.z = 1 + 0.023 * sin(t * 3) + 0.012 * abs(speed);
+      }
+      leaves.forEach((l, i) => {
+        let alpha = 1;
+        for (let who of visiblePeople) {
+          if (!who.visible || who.parent !== scene) continue;
+          const dx = l.position.x - who.position.x,
+            dz =
+              l.position.z -
+              who.position.z -
+              (l.position.y - who.position.y - 1) * 0.65;
+          alpha = min(alpha, clamp((hypot(dx, dz) - 1.1) * 0.93, 0.2, 1));
+        }
+        l.children[0].material.opacity = alpha;
+        l.children[0].material.depthWrite = alpha > 0.95;
+        l.rotation.z = 0.046 * sin(t * 1.87 + i);
+        l.rotation.y = 0.048 * cos(t + i);
+      });
+      const target = aboard ? ship.position : pirate.position;
+      focus.lerp(
+        vec(target.x + (aboard ? 0 : 1.45), 0, target.z),
+        1 - Math.exp(-dt * 7),
+      );
+      camZoom +=
+        ((aboard ? 1.34 : 1) * zoom - camZoom) * (1 - Math.exp(-dt * 6));
+      let h = max(11.5, (16 * innerHeight) / innerWidth) * camZoom,
+        w = (h * innerWidth) / innerHeight;
+      if (inside) {
+        focus.set(100, 0, 0);
+        h = max(7.45, (8.4 * innerHeight) / innerWidth);
+        w = (h * innerWidth) / innerHeight;
+      }
+      Object.assign(cam, { left: -w, right: w, top: h, bottom: -h });
+      cam.updateProjectionMatrix();
+      cam.position.copy(focus).add(vec(0, 55, 36));
+      cam.lookAt(focus);
+      hint.textContent = aboard
+        ? distance() < 5.6
+          ? "E  ·  Am Steg anlegen"
+          : hypot(target.x + 33, target.z) > 62
+            ? "Äusseres Riff  ·  Bitte wenden"
+            : ""
+        : distance() < 2.9
+          ? "E  ·  An Bord gehen"
+          : target.x > 3 && abs(target.z) < 1
+            ? "Zum Ende des Stegs laufen"
+            : "";
+      if (!aboard && distance() >= 2.9) {
+        const n = nearPerson();
+        if (n)
+          hint.textContent =
+            "E · " +
+            n.name +
+            " · " +
+            (n.hired ? jobs[n.role].title : "Ansprechen");
+      }
+      if (swimming)
+        hint.textContent = "Ausdauer · " + Math.ceil(stamina) + " s";
+      else if (marketNear())
+        hint.textContent +=
+          (hint.textContent ? "   |   " : "") + "K · Holz verkaufen";
+      else if (nowAt(-37, 1, 2.5))
+        hint.textContent =
+          Date.now() >= treasureTime
+            ? "E · Truhe plündern"
+            : "Truhe leer · " + timeLabel((treasureTime - Date.now()) / 1000);
+      radar();
+      if (inside) hint.textContent = ownDoor() ? "E · Haus verlassen" : "";
+      else if (ownDoor()) hint.textContent = "E · Mein Haus betreten";
+      renderer.render(inside ? cabin : scene, cam);
+      const sign = vec(-6, 4.65, -7.5).project(cam);
+      homeSign.hidden =
+        inside || aboard || abs(sign.x) > 0.93 || abs(sign.y) > 0.88;
+      homeSign.style.left = ((sign.x + 1) * innerWidth) / 2 + "px";
+      homeSign.style.top = ((1 - sign.y) * innerHeight) / 2 + "px";
+      showRewards();
+      staffLabels();
+
+      requestAnimationFrame(frame);
+    }
+    frame();
+  </script>
+</html>
